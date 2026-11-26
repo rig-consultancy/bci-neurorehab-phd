@@ -22,22 +22,22 @@
   --f-body:"Source Sans 3", "Segoe UI", system-ui, sans-serif;
   --f-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --r:10px;
+  --gridimg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M40 .5H.5V40' fill='none' stroke='%23DCE4EB'/%3E%3C/svg%3E");
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --paper:#0D151F; --card:#132030; --ink:#E5ECF3; --muted:#9BAABA; --grid:#1B2938; --line:#2A3B4E;
   --trace:#6FA6FF; --trace-soft:#18304F; --mcs:#F0A45A; --vs:#A797FF; --healthy:#5CC797;
-  --good:#5CC797; --warn:#F0A45A; --bad:#FF7B7B; color-scheme:dark}}
+  --good:#5CC797; --warn:#F0A45A; --bad:#FF7B7B; --gridimg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M40 .5H.5V40' fill='none' stroke='%231B2938'/%3E%3C/svg%3E"); color-scheme:dark}}
 :root[data-theme="dark"]{
   --paper:#0D151F; --card:#132030; --ink:#E5ECF3; --muted:#9BAABA; --grid:#1B2938; --line:#2A3B4E;
   --trace:#6FA6FF; --trace-soft:#18304F; --mcs:#F0A45A; --vs:#A797FF; --healthy:#5CC797;
-  --good:#5CC797; --warn:#F0A45A; --bad:#FF7B7B; color-scheme:dark}
+  --good:#5CC797; --warn:#F0A45A; --bad:#FF7B7B; --gridimg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M40 .5H.5V40' fill='none' stroke='%231B2938'/%3E%3C/svg%3E"); color-scheme:dark}
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
 body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;
-  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-  background-size:100% 40px,40px 100%}
+  background-image:var(--gridimg);background-size:40px 40px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--card)}
 .wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1,h2,h3,h4{font-family:var(--f-display);line-height:1.12;text-wrap:balance;margin:0}
@@ -235,9 +235,6 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
 .cap b{font-family:var(--f-display)}
 #cvSvg circle{transition:transform .7s cubic-bezier(.3,.7,.2,1),fill .3s}
 @media (prefers-reduced-motion: reduce){#cvSvg circle{transition:none}}
-.reveal{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
-.reveal.pre{transform:translateY(22px)}
-@media (prefers-reduced-motion: reduce){.reveal,.reveal.pre{transition:none;transform:none}}
 .journey .pulse{position:absolute;top:13px;left:4%;right:4%;height:14px;overflow:hidden;z-index:0;pointer-events:none;container-type:inline-size}
 .journey .pulse::before{content:"";position:absolute;left:0;top:2px;width:10px;height:10px;border-radius:50%;background:var(--trace);box-shadow:0 0 0 3px var(--trace-soft);animation:travel 7s linear infinite;will-change:transform}
 .jstep{z-index:1}
@@ -245,6 +242,36 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
 @media (max-width:700px){.journey .pulse{display:none}}
 @media (prefers-reduced-motion: reduce){.journey .pulse{animation:none;display:none}}
 @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+
+/* brain section — lobe hues are shown at partial opacity, so one set works on both themes */
+:root{--l1:#4F7FE0;--l2:#E0782C;--l3:#D9A62E;--l4:#3FA97C;--l5:#9466D9;--l6:#D9577A;--l7:#7A8A9C;--l8:#A07650}
+.sub-h{margin:44px 0 16px}
+.brain-panel svg{width:100%;height:auto;display:block}
+.lobe{fill:var(--lc);fill-opacity:.38;cursor:pointer;transition:fill-opacity .2s;outline:none}
+.lobe:hover,.lobe:focus-visible{fill-opacity:.6}
+.lobe.on{fill-opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 11px;font-size:.84rem}
+.chips button i{width:10px;height:10px;border-radius:50%;background:var(--lc);display:inline-block}
+.chips button[aria-pressed="true"]{border-color:var(--ink);font-weight:700}
+.lobe-title{display:flex;align-items:center;gap:10px}
+.lobe-title i{width:16px;height:16px;border-radius:4px;background:var(--lc);flex-shrink:0}
+.why{border-left:3px solid var(--trace);padding-left:12px}
+.rise circle{animation:rise 2.4s ease-in infinite}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translateY(-92px);opacity:0}}
+.eegx.paused .rise circle{animation-play-state:paused}
+@media (prefers-reduced-motion: reduce){.rise circle{animation:none}}
+.rhythms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.rhythm{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:6px;align-content:start}
+.rhythm svg{width:100%;height:46px;display:block}
+.rhythm .hz{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.rhythm .proj{font-size:.9rem;border-top:1px dashed var(--line);padding-top:8px}
+#headSvg .el{transition:r .4s}
+#headSvg .glow{transition:opacity .5s}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.gl-item{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.gl-item b{font-family:var(--f-display)}
+.gl-item small{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 #cleanAnim canvas{height:300px}
 @media (max-width:560px){
   .panel{padding:16px}
@@ -259,7 +286,7 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
   <div class="wrap">
     <span class="brand">BCI · DoC</span>
     <nav class="chan" id="chan" aria-label="Sections">
-      <a href="#story">Problem</a><a href="#data">Data</a><a href="#o1">O1</a><a href="#o2">O2</a><a href="#o3">O3</a><a href="#o4">O4</a><a href="#method">How</a><a href="#results">Results</a><a href="#papers">Papers</a>
+      <a href="#story">Problem</a><a href="#brain">Brain</a><a href="#data">Data</a><a href="#o1">O1</a><a href="#o2">O2</a><a href="#o3">O3</a><a href="#o4">O4</a><a href="#method">How</a><a href="#results">Results</a><a href="#glossary">Terms</a><a href="#papers">Papers</a>
     </nav>
     <div class="mode" role="group" aria-label="Explanation level">
       <button id="mPlain" aria-pressed="true">Plain</button><button id="mTech" aria-pressed="false">Technical</button>
@@ -275,7 +302,7 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
         <h1 style="margin-top:12px">Brain–Computer Interface for Neurorehabilitation</h1>
         <p class="sub">Can brain waves help doctors understand patients who cannot move or speak after a severe brain injury? This page walks through the whole project, from the first question to the final results, in four objectives.</p>
         <p class="by"><b>Raji Ajith Panickar</b> · <span class="muted">EEG harmonisation, biomarkers, machine learning and an interpretable assessment-support framework for disorders of consciousness</span></p>
-        <p class="note" style="margin-top:14px">Use <b>Plain</b> or <b>Technical</b> at the top to change how much detail you see. Underlined words show a short definition.</p>
+        <p class="note" style="margin-top:14px">Use <b>Plain</b> or <b>Technical</b> at the top to change how much detail you see. Underlined words show a short definition, and every term is explained in the <a href="#glossary">Glossary</a>. New to the brain or EEG? Start with <a href="#brain">the brain basics</a>.</p>
       </div>
       <div class="scope" aria-label="Interactive EEG illustration">
         <div class="scope-top">
@@ -333,6 +360,121 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
       <span class="eyebrow">Aim of the thesis</span>
       <p style="margin-top:8px;font-size:1.1rem">To develop and evaluate an EEG-based, BCI-oriented approach that can support the assessment and rehabilitation of patients with disorders of consciousness, using public data and analyses fixed in advance.</p>
       <p class="note" style="margin-top:10px">An earlier proposal version described a motor-imagery BCI with the Emotiv EPOC X headset. The objectives were revised to the DoC version shown here. Motor imagery is still part of the work (healthy datasets in O1, command-following test in O4).</p>
+    </div>
+  </div>
+</section>
+
+<!-- BRAIN -->
+<section id="brain">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Background you need</span>
+      <h2>The brain, and how EEG listens to it</h2>
+      <p class="lead">Four ideas make the rest of the project easy to follow: which parts of the brain matter, how EEG picks up brain activity, what the brain "rhythms" are, and how imagining a movement shows up in the signal.</p>
+    </div>
+
+    <h3 class="sub-h">1 · A map of the brain <span class="muted" style="font-weight:400;font-size:.95rem">(tap a coloured area)</span></h3>
+    <div class="grid2">
+      <div class="panel brain-panel">
+        <svg viewBox="0 0 520 390" id="brainSvg" role="img" aria-label="Side view of the brain with lobes; the face is on the left">
+          <defs><clipPath id="cerebrumClip"><path d="M72 215 C52 150 100 68 200 46 C290 26 395 48 448 112 C488 160 484 222 452 252 C430 272 392 278 360 270 C330 292 275 300 225 288 C190 280 160 288 132 275 C100 262 80 245 72 215 Z"/></clipPath></defs>
+          <path class="lobe" data-l="brainstem" style="--lc:var(--l8)" d="M300 282 C308 300 304 340 296 378 L328 378 C332 340 336 305 342 285 Z"/>
+          <path class="lobe" data-l="cerebellum" style="--lc:var(--l7)" d="M352 272 C372 258 440 252 462 268 C478 288 462 318 425 326 C390 332 356 318 346 298 C342 288 344 280 352 272 Z"/>
+          <path d="M360 282 q25 -6 50 0 t45 2 M356 296 q30 -6 60 0 t42 0 M366 310 q25 -4 55 0" fill="none" stroke="var(--ink)" stroke-opacity=".2" stroke-width="1.5" pointer-events="none"/>
+          <g clip-path="url(#cerebrumClip)">
+            <polygon class="lobe" data-l="frontal" style="--lc:var(--l1)" points="0,0 241,0 203,224 170,232 110,246 0,250"/>
+            <polygon class="lobe" data-l="motor" style="--lc:var(--l2)" points="241,0 273,0 236,217 203,224"/>
+            <polygon class="lobe" data-l="sensory" style="--lc:var(--l3)" points="273,0 305,0 269,211 236,217"/>
+            <polygon class="lobe" data-l="parietal" style="--lc:var(--l4)" points="305,0 400,0 402,230 335,212 290,208 269,211"/>
+            <polygon class="lobe" data-l="occipital" style="--lc:var(--l6)" points="400,0 520,0 520,390 402,390 402,230"/>
+            <polygon class="lobe" data-l="temporal" style="--lc:var(--l5)" points="0,250 110,246 170,232 230,218 290,208 335,212 402,230 402,390 0,390"/>
+            <path d="M95 150 q20 -25 45 -5 t45 -10 M90 200 q25 -20 50 0 t50 -5 M120 105 q20 -20 40 -5 t40 -10 M320 80 q20 15 40 0 t40 5 M320 150 q20 -15 40 0 t40 0 M420 140 q15 20 30 5 M420 200 q15 -15 30 5 M150 262 q30 -15 60 -5 t60 -5 M250 254 q30 -10 60 0" fill="none" stroke="var(--ink)" stroke-opacity=".18" stroke-width="2" pointer-events="none"/>
+            <path d="M273 0 L236 217 M110 246 L170 232 L230 218 L290 208 L335 212" fill="none" stroke="var(--ink)" stroke-opacity=".45" stroke-width="2.5" pointer-events="none"/>
+          </g>
+          <path d="M72 215 C52 150 100 68 200 46 C290 26 395 48 448 112 C488 160 484 222 452 252 C430 272 392 278 360 270 C330 292 275 300 225 288 C190 280 160 288 132 275 C100 262 80 245 72 215 Z" fill="none" stroke="var(--ink)" stroke-width="2.5" pointer-events="none"/>
+          <g pointer-events="none">
+            <line x1="226" y1="14" x2="226" y2="38" stroke="var(--ink)" stroke-width="1.5"/>
+            <circle cx="226" cy="40" r="8" fill="var(--card)" stroke="var(--mcs)" stroke-width="3"/>
+            <text x="238" y="18" font-size="14" font-weight="700">C3 / C4 electrode</text>
+            <text x="10" y="310" font-size="13" class="lbl">← front (face)</text>
+            <text x="510" y="240" font-size="13" text-anchor="end" class="lbl">back →</text>
+          </g>
+        </svg>
+        <div class="chips" id="lobeChips"></div>
+      </div>
+      <div class="panel stack" id="lobeInfo" aria-live="polite"></div>
+    </div>
+
+    <div class="grid2" style="margin-top:20px">
+      <div class="panel stack">
+        <h4>Awake is not the same as aware</h4>
+        <p><b>Wakefulness</b> (eyes open, sleep–wake cycles) is run by the brainstem. <b>Awareness</b> (knowing yourself and your surroundings) needs the cortex and the thalamus to work together. A severe injury can break the second while sparing the first.</p>
+      </div>
+      <div class="panel" style="padding:0">
+        <div class="scroll-x"><table>
+          <thead><tr><th>State</th><th>Wakefulness</th><th>Awareness</th></tr></thead>
+          <tbody>
+            <tr><td><b>Healthy</b></td><td>Yes</td><td>Full</td></tr>
+            <tr><td><b style="color:var(--mcs)">MCS</b></td><td>Yes</td><td>Partial, comes and goes</td></tr>
+            <tr><td><b style="color:var(--vs)">VS/UWS</b></td><td>Yes</td><td>No sign of it</td></tr>
+            <tr><td><b>Coma</b></td><td>No (eyes closed)</td><td>No</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <h3 class="sub-h">2 · How EEG records the brain</h3>
+    <div class="panel">
+      <div class="scroll-x">
+        <svg viewBox="0 0 640 280" class="eegx" id="eegx" role="img" aria-label="Cross-section: neurons, skull, scalp, electrode, amplifier and EEG trace" style="min-width:540px;width:100%;height:auto;display:block">
+          <rect x="0" y="200" width="380" height="80" fill="var(--l2)" fill-opacity=".22"/>
+          <rect x="0" y="168" width="380" height="32" fill="var(--muted)" fill-opacity=".22"/>
+          <rect x="0" y="148" width="380" height="20" fill="var(--mcs)" fill-opacity=".18"/>
+          <g fill="var(--l2)">
+            <path d="M40 262 l8 -18 l8 18 z M100 266 l8 -18 l8 18 z M160 262 l8 -18 l8 18 z M220 266 l8 -18 l8 18 z M280 262 l8 -18 l8 18 z M340 266 l8 -18 l8 18 z"/>
+          </g>
+          <g stroke="var(--l2)" stroke-width="2"><line x1="48" y1="244" x2="48" y2="214"/><line x1="108" y1="248" x2="108" y2="214"/><line x1="168" y1="244" x2="168" y2="214"/><line x1="228" y1="248" x2="228" y2="214"/><line x1="288" y1="244" x2="288" y2="214"/><line x1="348" y1="248" x2="348" y2="214"/></g>
+          <g class="rise"><circle cx="108" cy="230" r="4" fill="var(--trace)"/><circle cx="168" cy="230" r="4" fill="var(--trace)" style="animation-delay:.6s"/><circle cx="228" cy="230" r="4" fill="var(--trace)" style="animation-delay:1.2s"/><circle cx="288" cy="230" r="4" fill="var(--trace)" style="animation-delay:1.8s"/></g>
+          <rect x="176" y="128" width="64" height="20" rx="6" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+          <path d="M208 128 C208 80 300 60 420 60" fill="none" stroke="var(--ink)" stroke-width="2"/>
+          <rect x="420" y="40" width="70" height="40" rx="6" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+          <text x="455" y="65" font-size="12" text-anchor="middle" font-weight="700">amplifier</text>
+          <path d="M490 60 L512 60" stroke="var(--ink)" stroke-width="2"/>
+          <path id="eegxTrace" d="" fill="none" stroke="var(--trace)" stroke-width="2"/>
+          <text x="630" y="104" font-size="12" class="lbl" text-anchor="end">EEG trace</text>
+          <text x="390" y="234" font-size="13" font-weight="700">① Neurons in the cortex</text>
+          <text x="390" y="252" font-size="12" class="lbl">millions firing together</text>
+          <text x="390" y="268" font-size="12" class="lbl">make a tiny current</text>
+          <text x="390" y="188" font-size="13" font-weight="700">② Skull and fluid</text>
+          <text x="390" y="204" font-size="12" class="lbl">blur and weaken the signal</text>
+          <text x="250" y="142" font-size="13" font-weight="700">③ Electrode on the scalp</text>
+          <text x="250" y="122" font-size="12" class="lbl">measures millionths of a volt (µV)</text>
+          <text x="420" y="28" font-size="13" font-weight="700">④ Amplified and sampled</text>
+        </svg>
+      </div>
+      <p class="note" style="margin-top:12px">EEG sees large groups of neurons near the surface, especially those lined up in the same direction. It is fast (milliseconds) but blurry in space: each electrode hears a mix from a few centimetres around it. Each dataset in this project sampled this voltage at a different speed (128, 250 or 1000 times per second), which O1 had to bring together.</p>
+    </div>
+
+    <h3 class="sub-h">3 · The four rhythms</h3>
+    <div class="rhythms" id="rhythms"></div>
+
+    <h3 class="sub-h">4 · Imagining a movement: the key to a BCI</h3>
+    <div class="grid2">
+      <div class="panel stack">
+        <svg viewBox="0 0 300 300" id="headSvg" role="img" aria-label="Top view of the head with EEG electrodes" style="width:100%;max-width:360px;height:auto;margin:0 auto;display:block"></svg>
+        <div class="seg" role="group" aria-label="What the person imagines" id="miSeg" style="justify-self:center">
+          <button data-m="rest" aria-pressed="true">Rest</button><button data-m="left" aria-pressed="false">Imagine left hand</button><button data-m="right" aria-pressed="false">Imagine right hand</button>
+        </div>
+      </div>
+      <div class="panel stack">
+        <canvas id="miCv" style="width:100%;height:190px;display:block" aria-label="EEG at C3 and C4"></canvas>
+        <div class="verdict" id="miText"></div>
+        <p>Each side of the brain controls the <b>opposite</b> side of the body. When a person imagines moving a hand, the alpha ("mu") rhythm over the opposite motor area gets smaller. This drop is called <b>event-related desynchronisation (ERD)</b>.</p>
+        <ul style="margin:0;padding-left:20px;display:grid;gap:6px">
+          <li><b>In O1</b> this left/right pattern was used as a check that cleaning did not destroy real brain signals (it survived in both healthy datasets).</li>
+          <li><b>In O4</b> the command-following test asks a patient to imagine each hand and checks whether C3 and C4 change on command. A response would show awareness without any movement.</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
@@ -689,6 +831,21 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
   </div>
 </section>
 
+<!-- GLOSSARY -->
+<section id="glossary">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Every term explained</span>
+      <h2>Glossary</h2>
+      <p class="lead">Every technical word on this page, in plain English. Type to search.</p>
+    </div>
+    <div class="field" style="max-width:420px;margin-bottom:16px"><label for="glQ">Search terms</label><input id="glQ" type="search" placeholder="e.g. AUC, alpha, leakage"></div>
+    <div class="filter" id="glCat"></div>
+    <div class="gl" id="glList"></div>
+    <p class="note" id="glNone" hidden>No term matches. Try a shorter word.</p>
+  </div>
+</section>
+
 <!-- PAPERS -->
 <section id="papers">
   <div class="wrap">
@@ -750,7 +907,12 @@ $$(".g").forEach(g=>{ g.tabIndex=0;
   g.addEventListener("mouseenter",show); g.addEventListener("focus",show); g.addEventListener("click",show);
   g.addEventListener("mouseleave",()=>tip.hidden=true); g.addEventListener("blur",()=>tip.hidden=true);
 });
-addEventListener("scroll",()=>tip.hidden=true,{passive:true});
+let lastScroll=0;
+addEventListener("scroll",()=>{ lastScroll=performance.now(); if(!tip.hidden) tip.hidden=true; },{passive:true});
+/* run fn only when the window WIDTH changes (phones fire resize on every scroll as the address bar moves) */
+let lastW=innerWidth; const widthFns=[]; let rT=0;
+addEventListener("resize",()=>{ clearTimeout(rT); rT=setTimeout(()=>{ if(innerWidth===lastW) return; lastW=innerWidth; widthFns.forEach(f=>f()); },200); });
+const onWidth=f=>widthFns.push(f);
 
 /* ---------- nav highlight ---------- */
 const links=$$("#chan a");
@@ -761,8 +923,9 @@ $$("section[id]").forEach(s=>io.observe(s));
 /* ---------- hero EEG ---------- */
 const cv=$("#eeg"), ctx=cv.getContext("2d");
 let slow=0.5, t0=0;
-function sizeCv(){ const r=cv.getBoundingClientRect(); cv.width=r.width*devicePixelRatio; cv.height=r.height*devicePixelRatio; }
-sizeCv(); addEventListener("resize",()=>{sizeCv(); drawSS();});
+const hdpr=Math.min(devicePixelRatio,1.5);
+function sizeCv(){ const r=cv.getBoundingClientRect(); cv.width=r.width*hdpr; cv.height=r.height*hdpr; }
+sizeCv(); onWidth(()=>{sizeCv(); drawSS();});
 const ph=[Math.random()*6,Math.random()*6,Math.random()*6,Math.random()*6];
 function amps(){ return {d:0.7, th:0.35+0.9*slow, al:1.25-0.95*slow, be:0.18}; }
 function sig(t){ const a=amps(); return a.d*Math.sin(2*Math.PI*2*t+ph[0]) + a.th*Math.sin(2*Math.PI*6*t+ph[1]) + a.al*Math.sin(2*Math.PI*10*t+ph[2])*(0.7+0.3*Math.sin(2*Math.PI*0.4*t)) + a.be*Math.sin(2*Math.PI*20*t+ph[3]) + 0.12*Math.sin(2*Math.PI*37*t*1.3); }
@@ -770,13 +933,13 @@ function sig(t){ const a=amps(); return a.d*Math.sin(2*Math.PI*2*t+ph[0]) + a.th
 let eegCol={grid:css("--grid"),trace:css("--trace")}, eegOn=true, eegLast=0, eegRaf=0;
 function drawEEG(ts){
   eegRaf=0;
-  if(!reduce && ts-eegLast<33){ if(eegOn) eegRaf=requestAnimationFrame(drawEEG); return; }
+  if(!reduce && (ts-eegLast<40 || ts-lastScroll<250)){ if(eegOn) eegRaf=requestAnimationFrame(drawEEG); return; }
   eegLast=ts;
   const W=cv.width,H=cv.height; ctx.clearRect(0,0,W,H);
   ctx.strokeStyle=eegCol.grid; ctx.lineWidth=1;
   for(let x=0;x<W;x+=W/10){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
-  ctx.strokeStyle=eegCol.trace; ctx.lineWidth=1.6*devicePixelRatio; ctx.beginPath();
-  const sec=4, off=reduce?0:(ts/1000), stepPx=3*devicePixelRatio;
+  ctx.strokeStyle=eegCol.trace; ctx.lineWidth=1.6*hdpr; ctx.beginPath();
+  const sec=4, off=reduce?0:(ts/1000), stepPx=3*hdpr;
   for(let i=0;i<=W;i+=stepPx){ const t=off+i/W*sec; const y=H/2 - sig(t)*H*0.17; i?ctx.lineTo(i,y):ctx.moveTo(i,y); }
   ctx.stroke();
   if(!reduce && eegOn) eegRaf=requestAnimationFrame(drawEEG);
@@ -897,12 +1060,12 @@ $("#ciTog").onchange=drawAUC; drawAUC();
 
 /* sample size canvas */
 const ss=$("#ssCanvas");
-function drawSS(){
+function drawSS(){ const col=[css("--trace"),css("--line"),css("--grid")];
   const w=ss.parentElement.clientWidth-48>0?ss.getBoundingClientRect().width:400; const cols=Math.max(20,Math.floor(w/9)); const rows=Math.ceil(1106/cols); const cell=w/cols;
   ss.width=w*devicePixelRatio; ss.height=rows*cell*devicePixelRatio; ss.style.height=(rows*cell)+"px";
   const c=ss.getContext("2d"); c.scale(devicePixelRatio,devicePixelRatio);
   for(let i=0;i<1106;i++){ const x=(i%cols)*cell, y=Math.floor(i/cols)*cell;
-    c.fillStyle= i<37?css("--trace"): i<530?css("--line"):css("--grid"); c.fillRect(x+1,y+1,cell-2,cell-2); }
+    c.fillStyle= i<37?col[0]: i<530?col[1]:col[2]; c.fillRect(x+1,y+1,cell-2,cell-2); }
 }
 drawSS();
 
@@ -991,8 +1154,8 @@ function Stepper(root, steps, draw){
   dots.innerHTML=steps.map((st,i)=>`<button data-i="${i}">${i+1}. ${st[0]}</button>`).join("");
   function render(){
     const r=cv.getBoundingClientRect(); if(!r.width) return;
-    cv.width=r.width*devicePixelRatio; cv.height=r.height*devicePixelRatio;
-    const c=cv.getContext("2d"); c.scale(devicePixelRatio,devicePixelRatio);
+    const d=Math.min(devicePixelRatio,1.5); cv.width=r.width*d; cv.height=r.height*d;
+    const c=cv.getContext("2d"); c.scale(d,d);
     draw(c,r.width,r.height,s,p);
     cap.innerHTML=`<b>Step ${s+1} of ${steps.length} · ${steps[s][0]}.</b> ${steps[s][1]}`;
     dots.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-current",i===s));
@@ -1007,7 +1170,7 @@ function Stepper(root, steps, draw){
   root.querySelector('[data-a="next"]').onclick=()=>{stop();go(s+1)};
   playBtn.onclick=play;
   dots.querySelectorAll("button").forEach(b=>b.onclick=()=>{stop();go(+b.dataset.i)});
-  addEventListener("resize",render);
+  onWidth(render);
   render();
   return {render, go:()=>go(s)};
 }
@@ -1146,7 +1309,7 @@ function buildCV(){
 // each patient keeps a fixed seat in the training box; only the held-out fold moves to the test box
 function layout(f){ cvFold=f; const g=cvGeo; let te=0; P.forEach((pt,i)=>{ let x,y; if(pt.fold===f){ x=g.te.x0+(te%g.te.cols)*g.sp; y=g.te.y0+Math.floor(te/g.te.cols)*g.sp; te++; } else { x=g.tr.x0+(i%g.tr.cols)*g.sp; y=g.tr.y0+Math.floor(i/g.tr.cols)*g.sp; } pt.el.style.transform=`translate(${x}px,${y}px)`; pt.el.style.opacity=1; }); }
 assignFolds(); buildCV();
-addEventListener("resize",()=>{ buildCV(); });
+onWidth(()=>{ buildCV(); });
 let cvRun=0;
 const cvCap=$("#cvCap");
 const setCap=h=>cvCap.innerHTML=h;
@@ -1195,17 +1358,157 @@ $("#permPlay").onclick=async()=>{ const me=++permRun; cvRun++; layout(-1); permS
 const fmtLike=(orig,v)=>{ const dec=(orig.split(".")[1]||"").length; return v.toFixed(dec); };
 function countUp(node){ const orig=node.textContent; const nums=orig.match(/\d+(?:\.\d+)?/g); if(!nums||reduce) return;
   const t0=performance.now(); const f=now=>{ const q=ease(Math.min(1,(now-t0)/1300)); let i=0; node.textContent=orig.replace(/\d+(?:\.\d+)?/g,m=>fmtLike(m,parseFloat(m)*q)); if(q<1) requestAnimationFrame(f); else node.textContent=orig; }; requestAnimationFrame(f); }
-const revealEls=$$(".panel, .num, .anim, .state, .jstep").filter(e=>e.getBoundingClientRect().top>innerHeight);
-if(!reduce){ revealEls.forEach(e=>e.classList.add("reveal","pre")); }
 const io2=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; const t=e.target; io2.unobserve(t);
-  t.classList.remove("pre");
   if(t.classList.contains("num")) countUp(t.querySelector(".v"));
   t.querySelectorAll(".fbar").forEach((b,i)=>{ const w=b.style.width; b.style.width="0%"; setTimeout(()=>b.style.width=w,80+i*120); });
 }),{rootMargin:"0px 0px -10% 0px"});
-$$(".panel, .num, .anim, .state, .jstep").forEach(e=>io2.observe(e));
+$$(".num, .panel").forEach(e=>io2.observe(e));
+
+/* ================= BRAIN BASICS ================= */
+const LOBES={
+  frontal:["Frontal lobe","--l1","Planning, decisions, attention, personality, and starting voluntary actions. It is often damaged in traumatic brain injury.","Electrodes at the front also pick up eye blinks and eye movements, a common artefact that the O1 cleaning had to deal with."],
+  motor:["Motor cortex","--l2","A strip of cortex that sends movement commands to the muscles. Each side controls the opposite side of the body: the left motor cortex moves the right hand.","C3 (left) and C4 (right) sit right above this strip. C3−C4 is the one signal shared by every dataset in the project, and it is where imagined hand movements show up (O1, O4)."],
+  sensory:["Sensory cortex","--l3","Just behind the motor strip. It receives touch and body-position information.","Together with the motor strip it produces the 'mu' rhythm (alpha-band activity over the motor area) that C3 and C4 record."],
+  parietal:["Parietal lobe","--l4","Combines the senses, space and attention. The back of the cortex is strongly linked to conscious experience.","Damage to these networks is one reason a patient can be awake but not aware."],
+  temporal:["Temporal lobe","--l5","Hearing, understanding language, and memory.","Bedside tests ask patients to follow spoken commands. Understanding the command needs these areas, so a patient may fail a test without being unaware."],
+  occipital:["Occipital lobe","--l6","Vision. In a healthy, relaxed person with eyes closed, the alpha rhythm is strongest here.","Alpha is a sign of an organised brain. Less alpha ('slowing') is typical after severe injury; alpha-based measures were the most informative in O2 and O3."],
+  cerebellum:["Cerebellum","--l7","Coordinates and fine-tunes movement and balance.","It lies deep and far from C3/C4, so the EEG used here barely records it."],
+  brainstem:["Brainstem (and thalamus above it)","--l8","Controls wakefulness, breathing, heart rate and sleep–wake cycles. The thalamus, deep in the centre, relays signals to the cortex and helps keep it 'switched on'.","In VS/UWS the brainstem often still works (eyes open, sleep–wake cycles) while the cortex–thalamus networks for awareness are badly damaged. This is the 'awake but not aware' state."]
+};
+$("#lobeChips").innerHTML=Object.entries(LOBES).map(([k,v])=>`<button data-l="${k}" style="--lc:var(${v[1]})" aria-pressed="false"><i></i>${v[0].split(" (")[0]}</button>`).join("");
+function setLobe(k){ const v=LOBES[k];
+  $$("#brainSvg .lobe").forEach(p=>p.classList.toggle("on",p.dataset.l===k));
+  $$("#lobeChips button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===k));
+  $("#lobeInfo").innerHTML=`<div class="lobe-title" style="--lc:var(${v[1]})"><i></i><h3>${v[0]}</h3></div><p><b>What it does.</b> ${v[2]}</p><p class="why"><b>Why it matters in this project.</b> ${v[3]}</p>`; }
+$$("#brainSvg .lobe").forEach(p=>{ p.setAttribute("tabindex","0"); p.setAttribute("role","button"); p.setAttribute("aria-label",LOBES[p.dataset.l][0]);
+  p.addEventListener("click",()=>setLobe(p.dataset.l)); p.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();setLobe(p.dataset.l);} }); });
+$$("#lobeChips button").forEach(b=>b.onclick=()=>setLobe(b.dataset.l));
+setLobe("motor");
+
+/* EEG cross-section: trace + pause animation when off screen */
+(()=>{ let d=""; for(let x=0;x<=110;x+=1.5){ const t=x/110; const y=60-14*Math.sin(t*PI2*5)*(0.6+0.4*Math.sin(t*PI2*0.7))-5*Math.sin(t*PI2*13); d+=(x?"L":"M")+(515+x).toFixed(1)+","+y.toFixed(1);} $("#eegxTrace").setAttribute("d",d); })();
+new IntersectionObserver(es=>$("#eegx").classList.toggle("paused",!es[0].isIntersecting)).observe($("#eegx"));
+
+/* rhythm cards */
+const RH=[
+ ["δ Delta","1–4 Hz",2,"--l7","Deep sleep in healthy adults. Lots of delta while awake suggests brain damage.","Delta/alpha ratio at C3–C4 was higher in MCS overnight (tier-1 feature in O2)."],
+ ["θ Theta","4–8 Hz",6,"--mcs","Drowsiness and light sleep. More theta means a 'slower' brain.","Theta/alpha ratio was the clearest MCS vs VS/UWS difference (Cliff's δ = +0.65)."],
+ ["α Alpha","8–13 Hz",10,"--trace","Relaxed wakefulness. Over the motor strip it is called 'mu' and drops when you move or imagine moving.","Relative alpha was the best single index in O3 (AUC 0.668) and is the monitoring index (M1) in O4."],
+ ["β Beta","13–30 Hz",20,"--vs","Active thinking, concentration and movement control.","Also drops with imagined movement. It could not be used for one patient whose C4 was recorded at only 32 samples/s."]
+];
+$("#rhythms").innerHTML=RH.map(r=>{ let d=""; for(let x=0;x<=240;x+=1){ d+=(x?"L":"M")+x+","+(23-17*Math.sin(x/240*PI2*r[2]*0.6)).toFixed(1);} return `<div class="rhythm"><h4 style="color:var(${r[3]})">${r[0]}</h4><span class="hz">${r[1]} · ${r[2]} waves per second shown slowed</span><svg viewBox="0 0 240 46" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="var(${r[3]})" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><p>${r[4]}</p><p class="proj"><b>In this project:</b> ${r[5]}</p></div>`; }).join("");
+$$(".rhythm .hz").forEach(h=>h.textContent=h.textContent.replace(/ · .*/,""));
+
+/* head map + motor imagery demo */
+const head=$("#headSvg"), HC=[150,158], HR=118;
+el("path",{d:`M138 ${HC[1]-HR+3} L150 ${HC[1]-HR-16} L162 ${HC[1]-HR+3}`,fill:"var(--card)",stroke:"var(--ink)","stroke-width":2},head);
+el("ellipse",{cx:HC[0]-HR-6,cy:HC[1],rx:8,ry:20,fill:"var(--card)",stroke:"var(--ink)","stroke-width":2},head);
+el("ellipse",{cx:HC[0]+HR+6,cy:HC[1],rx:8,ry:20,fill:"var(--card)",stroke:"var(--ink)","stroke-width":2},head);
+el("circle",{cx:HC[0],cy:HC[1],r:HR,fill:"var(--card)",stroke:"var(--ink)","stroke-width":2},head);
+el("clipPath",{id:"headClip"},el("defs",{},head)).appendChild(el("circle",{cx:HC[0],cy:HC[1],r:HR}));
+el("rect",{x:0,y:HC[1]-16,width:300,height:32,fill:"var(--l2)","fill-opacity":.18,"clip-path":"url(#headClip)"},head);
+el("text",{x:HC[0],y:HC[1]+30,"text-anchor":"middle","font-size":10,class:"lbl"},head).textContent="motor strip";
+el("text",{x:HC[0],y:12,"text-anchor":"middle","font-size":11,class:"lbl"},head).textContent="nose (front)";
+el("text",{x:14,y:292,"font-size":12,"font-weight":700},head).textContent="LEFT";
+el("text",{x:286,y:292,"font-size":12,"font-weight":700,"text-anchor":"end"},head).textContent="RIGHT";
+const glow3=el("circle",{cx:HC[0]-0.4*HR,cy:HC[1],r:30,fill:"var(--mcs)",opacity:0,class:"glow"},head);
+const glow4=el("circle",{cx:HC[0]+0.4*HR,cy:HC[1],r:30,fill:"var(--mcs)",opacity:0,class:"glow"},head);
+const ELS={Fp1:[-.25,-.78],Fp2:[.25,-.78],F7:[-.63,-.46],F3:[-.33,-.42],Fz:[0,-.4],F4:[.33,-.42],F8:[.63,-.46],T7:[-.8,0],C3:[-.4,0],Cz:[0,0],C4:[.4,0],T8:[.8,0],P7:[-.63,.46],P3:[-.33,.42],Pz:[0,.4],P4:[.33,.42],P8:[.63,.46],O1:[-.25,.78],O2:[.25,.78]};
+Object.entries(ELS).forEach(([n,[x,y]])=>{ const key=n==="C3"||n==="C4"; const cx=HC[0]+x*HR, cy=HC[1]+y*HR;
+  el("circle",{cx,cy,r:key?13:9,fill:key?"var(--trace)":"var(--paper)",stroke:key?"var(--trace)":"var(--line)","stroke-width":1.5},head);
+  el("text",{x:cx,y:cy+3.5,"text-anchor":"middle","font-size":key?10:8,"font-weight":700,fill:key?"var(--card)":"var(--muted)"},head).textContent=n; });
+const miCv=$("#miCv"); let amp3=1, amp4=1, miMode="rest";
+function drawMI(){ const r=miCv.getBoundingClientRect(); if(!r.width) return; const d=Math.min(devicePixelRatio,1.5); miCv.width=r.width*d; miCv.height=r.height*d;
+  const c=miCv.getContext("2d"); c.scale(d,d); const W=r.width,H=r.height, font=getComputedStyle(document.body).fontFamily;
+  [[amp3,"C3 (left motor area)",H*0.28,"right hand"],[amp4,"C4 (right motor area)",H*0.74,"left hand"]].forEach(([a,lab,y0])=>{
+    c.strokeStyle=css("--grid"); c.beginPath(); c.moveTo(0,y0); c.lineTo(W,y0); c.stroke();
+    c.strokeStyle=a<0.7?css("--mcs"):css("--trace"); c.lineWidth=2; c.beginPath();
+    for(let x=0;x<=W;x+=2){ const t=x/W*2; const y=y0-(a*18*Math.sin(PI2*10*t)*(0.8+0.2*Math.sin(PI2*0.9*t))+4*Math.sin(PI2*3*t+1)); x?c.lineTo(x,y):c.moveTo(x,y); } c.stroke();
+    c.fillStyle=css("--ink"); c.font="600 12px "+font; c.fillText(lab,4,y0-32);
+    c.fillStyle=css("--muted"); c.font="12px "+font; c.textAlign="right"; c.fillText(`mu rhythm ${Math.round(a*100)}%`,W-4,y0-32); c.textAlign="left"; });
+}
+const MI={rest:[1,1,"At rest, both motor areas show a steady mu (alpha) rhythm."],
+          left:[1,0.35,"Imagining the LEFT hand: the RIGHT motor area (C4) becomes active, so its rhythm shrinks (ERD). C3 hardly changes."],
+          right:[0.35,1,"Imagining the RIGHT hand: the LEFT motor area (C3) becomes active, so its rhythm shrinks (ERD). C4 hardly changes."]};
+function setMI(m){ miMode=m; $$("#miSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
+  const [t3,t4,txt]=MI[m]; $("#miText").textContent=txt; $("#miText").className="verdict "+(m==="rest"?"no":"ok");
+  glow3.setAttribute("opacity",t3<1?.35:0); glow4.setAttribute("opacity",t4<1?.35:0);
+  const s3=amp3,s4=amp4,t0=performance.now();
+  const f=now=>{ const q=reduce?1:ease(Math.min(1,(now-t0)/700)); amp3=lerp(s3,t3,q); amp4=lerp(s4,t4,q); drawMI(); if(q<1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+$$("#miSeg button").forEach(b=>b.onclick=()=>setMI(b.dataset.m));
+setMI("rest"); onWidth(drawMI);
+
+/* ================= GLOSSARY ================= */
+const GL=[
+ ["Brain & clinical","EEG","Electroencephalography: recording the brain's electrical activity with electrodes on the scalp."],
+ ["Brain & clinical","BCI","Brain–computer interface: a system that turns brain signals into commands, e.g. a yes/no answer, without any movement."],
+ ["Brain & clinical","Neurorehabilitation","Therapy that helps people recover function after brain injury."],
+ ["Brain & clinical","DoC","Disorder of consciousness: a long-lasting state after severe brain injury where awareness is absent or reduced."],
+ ["Brain & clinical","VS/UWS","Vegetative state / unresponsive wakefulness syndrome: awake (eyes open) but no purposeful behaviour is seen."],
+ ["Brain & clinical","MCS","Minimally conscious state: inconsistent but real signs of awareness, such as following a simple command now and then."],
+ ["Brain & clinical","CRS-R","Coma Recovery Scale–Revised: the standard bedside test of awareness, scored from the patient's responses."],
+ ["Brain & clinical","Cognitive–motor dissociation","A patient who is aware and can follow commands in the brain, but cannot show it with movement."],
+ ["Brain & clinical","Wakefulness vs awareness","Wakefulness = eyes open, sleep–wake cycles (brainstem). Awareness = knowing yourself and your surroundings (cortex and thalamus)."],
+ ["Brain & clinical","Motor cortex","The strip of brain that sends movement commands. The left side controls the right body and vice versa."],
+ ["Brain & clinical","Motor imagery","Imagining a movement (e.g. squeezing your left hand) without doing it. It changes the rhythm over the motor cortex."],
+ ["Brain & clinical","ERD","Event-related desynchronisation: the drop in alpha/beta rhythm over a brain area when it becomes active."],
+ ["EEG signal","Electrode / 10–20 system","Metal sensors placed at standard positions on the head; names like C3 and C4 come from this system."],
+ ["EEG signal","C3, C4, C3−C4","Electrodes over the left (C3) and right (C4) motor areas. C3−C4 is the difference between them, and the only signal present in every dataset here."],
+ ["EEG signal","Reference / bipolar derivation","Voltage is always measured between two points. A bipolar derivation like C3−C4 subtracts one electrode from another, so shared noise cancels."],
+ ["EEG signal","Delta, theta, alpha, beta","Brain rhythms from slow to fast: 1–4, 4–8, 8–13 and 13–30 waves per second (Hz)."],
+ ["EEG signal","Mu rhythm","Alpha-band rhythm over the motor area that drops with real or imagined movement."],
+ ["EEG signal","Sampling rate (Hz)","How many times per second the voltage is measured. The datasets used 128, 250 and 1000; all were brought to 128."],
+ ["EEG signal","Filter (1–30 Hz)","Keeps only rhythms in that range, removing slow drift and 50 Hz mains hum."],
+ ["EEG signal","Artefact","Any signal not from the brain: blinks, muscle, movement, loose electrodes."],
+ ["EEG signal","Window / epoch","A short piece of recording: 30 s for the overnight DoC data, a few seconds around each cue for motor imagery."],
+ ["EEG signal","Polysomnography (PSG)","An overnight sleep recording with EEG and other sensors. The DoC dataset is overnight PSG."],
+ ["EEG signal","Sleep staging (YASA)","Automatic labelling of sleep stages. YASA, trained on healthy sleep, gave implausible results in DoC, so it was not used."],
+ ["Pipeline & features","Harmonisation","Making recordings from different equipment and protocols comparable (O1)."],
+ ["Pipeline & features","Checksum (SHA-256)","A digital fingerprint of a file. If even one byte changes, the fingerprint changes. Used to verify files and to find the duplicate patient."],
+ ["Pipeline & features","Feature","A number computed from the EEG that describes it, e.g. relative alpha power."],
+ ["Pipeline & features","Relative band power","The share of total power in one rhythm, e.g. alpha = 20% of the signal's power."],
+ ["Pipeline & features","θ/α ratio","Theta power divided by alpha power. Higher means relatively more slow activity."],
+ ["Pipeline & features","Aperiodic slope","How fast power falls from slow to fast frequencies, ignoring rhythmic peaks."],
+ ["Pipeline & features","Entropy / complexity","How unpredictable or rich the signal is (permutation entropy, sample entropy, Lempel–Ziv complexity)."],
+ ["Pipeline & features","Hjorth parameters","Three simple numbers describing a signal's power, average frequency and shape."],
+ ["Pipeline & features","wPLI (connectivity)","Weighted phase lag index: how consistently two brain areas oscillate in step. Used to test whether left and right sides 'talk'."],
+ ["Pipeline & features","Redundancy","When features carry the same information. Here 14 C3–C4 features were worth about 4 independent ones."],
+ ["Pipeline & features","Tier 1 / Tier 2","Tier 1 features passed all three tests plus strict multiple-testing correction; Tier 2 passed the tests without it."],
+ ["Statistics","Cliff's δ","An effect size from −1 to +1: how often one group's value is higher than the other's. 0 = no difference; |δ| ≥ 0.33 medium, ≥ 0.47 large."],
+ ["Statistics","Confidence interval (CI)","The range where the true value probably lies (95% CI). A narrow CI means a precise estimate."],
+ ["Statistics","p-value","How surprising the result would be if there were no real effect. Small p (e.g. < 0.05) means unlikely to be luck."],
+ ["Statistics","FDR / q-value","False discovery rate: a correction for testing many features at once. q is the corrected p-value."],
+ ["Statistics","ICC","Intraclass correlation: how similar two measurements of the same person are (e.g. first vs second half of the night). Above 0.9 is excellent."],
+ ["Statistics","SEM and MDC","Standard error of measurement and minimal detectable change: the smallest change bigger than measurement noise (MDC95 = 0.0251 for the alpha index)."],
+ ["Statistics","Sample-size calculation","Working out how many patients a model needs before you build it. Here: 530–1106, but 37 were available."],
+ ["Machine learning","Machine learning (ML)","Computer methods that learn patterns from examples, e.g. logistic regression, SVM, random forest."],
+ ["Machine learning","Deep learning","Neural networks with many layers that learn directly from raw signals, e.g. EEGNet and ShallowConvNet."],
+ ["Machine learning","MLP","Multilayer perceptron: a small neural network that works on the features."],
+ ["Machine learning","AUC","Area under the ROC curve: the chance a model ranks a random MCS patient above a random VS/UWS patient. 0.5 = coin toss, 1 = perfect."],
+ ["Machine learning","Cross-validation","Splitting patients into groups (folds); each group is tested by a model trained on the others. Repeated 100 times here."],
+ ["Machine learning","Data leakage","When information from test patients sneaks into training, making results look better than they are. Prevented by splitting by patient."],
+ ["Machine learning","Permutation test","Shuffling the labels many times to see what AUC pure luck gives, then comparing the real AUC with it."],
+ ["Machine learning","Calibration","Whether predicted probabilities match reality (if a model says 70%, it should be right about 70% of the time)."],
+ ["Machine learning","CSP + LDA","Common spatial patterns finds the electrode mix that best separates left vs right imagery; linear discriminant analysis then classifies it. Used in O4's M2."],
+ ["Machine learning","False alarm rate","How often a test says 'yes, responding' when the person cannot respond. 5.4% for M2 in DoC recordings."],
+ ["Research practice","Prespecification (frozen plan)","Writing down and locking the analysis plan before seeing the data, so results cannot be tuned afterwards."],
+ ["Research practice","Deviation","A logged, numbered change to a frozen plan, with the reason."],
+ ["Research practice","Stop rule","A limit set in advance; if crossed, the step stops (e.g. M2 false alarms above 10%)."],
+ ["Research practice","External validation","Testing a finished model on a completely new group of patients from elsewhere (planned with Bath data)."],
+ ["Research practice","TRIPOD+AI / DECIDE-AI","Reporting guidelines for prediction models and for early clinical evaluation of AI decision support."]
+];
+const glCats=["All",...new Set(GL.map(g=>g[0]))]; let glCat="All";
+$("#glCat").innerHTML=glCats.map(c=>`<button data-c="${c}" aria-pressed="${c==="All"}">${c}</button>`).join("");
+function drawGL(){ const q=$("#glQ").value.trim().toLowerCase();
+  const rows=GL.filter(g=>(glCat==="All"||g[0]===glCat)&&(!q||(g[1]+" "+g[2]).toLowerCase().includes(q)));
+  $("#glList").innerHTML=rows.map(g=>`<div class="gl-item"><small>${g[0]}</small><b>${g[1]}</b><span>${g[2]}</span></div>`).join("");
+  $("#glNone").hidden=rows.length>0; }
+$("#glQ").addEventListener("input",drawGL);
+$$("#glCat button").forEach(b=>b.onclick=()=>{ glCat=b.dataset.c; $$("#glCat button").forEach(x=>x.setAttribute("aria-pressed",x===b)); drawGL(); });
+drawGL();
 
 /* redraw on theme change */
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{ drawHarm($("#hAfter").getAttribute("aria-pressed")==="true"); drawForest(); drawAUC(); drawSS(); updMDC(); const k=$$("#featSeg button").find(b=>b.getAttribute("aria-pressed")==="true"); drawDist(dS.value/100); cleanS.render(); decS.render(); eegCol={grid:css("--grid"),trace:css("--trace")}; });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{ drawHarm($("#hAfter").getAttribute("aria-pressed")==="true"); drawForest(); drawAUC(); drawSS(); updMDC(); const k=$$("#featSeg button").find(b=>b.getAttribute("aria-pressed")==="true"); drawDist(dS.value/100); cleanS.render(); decS.render(); eegCol={grid:css("--grid"),trace:css("--trace")}; drawMI(); });
 })();
 </script>
 
