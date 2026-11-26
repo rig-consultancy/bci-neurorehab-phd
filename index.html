@@ -1,0 +1,1173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Interactive walk-through of a PhD on EEG and brain-computer interfaces for disorders of consciousness: Objectives 1-4 and results.">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>BCI for Neurorehabilitation</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a long scroll "recording" — one sticky montage bar (the objectives as channels), sections on cool chart-paper with a faint EEG grid. */
+:root{
+  --paper:#F3F6F8; --card:#FFFFFF; --ink:#132238; --muted:#566A80; --grid:#DCE4EB; --line:#C9D4DE;
+  --trace:#1D5EC4; --trace-soft:#E1EBFA; --mcs:#C8741F; --vs:#6A56CF; --healthy:#2C8A62;
+  --good:#2C8A62; --warn:#C0661A; --bad:#C23B3B;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0D151F; --card:#132030; --ink:#E5ECF3; --muted:#9BAABA; --grid:#1B2938; --line:#2A3B4E;
+  --trace:#6FA6FF; --trace-soft:#18304F; --mcs:#F0A45A; --vs:#A797FF; --healthy:#5CC797;
+  --good:#5CC797; --warn:#F0A45A; --bad:#FF7B7B; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0D151F; --card:#132030; --ink:#E5ECF3; --muted:#9BAABA; --grid:#1B2938; --line:#2A3B4E;
+  --trace:#6FA6FF; --trace-soft:#18304F; --mcs:#F0A45A; --vs:#A797FF; --healthy:#5CC797;
+  --good:#5CC797; --warn:#F0A45A; --bad:#FF7B7B; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:100% 40px,40px 100%;background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--card)}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.2rem,5.4vw,4rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.7rem,3.4vw,2.5rem);font-weight:800;letter-spacing:-.01em}
+h3{font-size:1.25rem;font-weight:700}
+h4{font-size:1rem;font-weight:700}
+p{margin:0;max-width:68ch}
+a{color:var(--trace)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--trace);outline-offset:2px;border-radius:4px}
+
+/* sticky montage bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:12px;padding-block:8px}
+.brand{font-family:var(--f-display);font-weight:800;white-space:nowrap;font-size:1rem}
+.chan{display:flex;gap:4px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+.chan a{font-family:var(--f-mono);font-size:.78rem;text-decoration:none;color:var(--muted);padding:6px 10px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.chan a.on{color:var(--trace);border-color:var(--trace);background:var(--trace-soft)}
+.mode{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex-shrink:0}
+.mode button{border:0;background:transparent;padding:6px 12px;font-size:.8rem;font-weight:600;color:var(--muted)}
+.mode button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+@media (max-width:640px){.brand{display:none}}
+
+/* plain vs technical text */
+.t{display:none}
+body.tech .t{display:inline}
+body.tech .p{display:none}
+div.t, p.t{display:none}
+body.tech div.t, body.tech p.t{display:block}
+
+section{padding-block:72px;border-top:1px solid var(--line)}
+.sec-head{display:grid;gap:12px;margin-bottom:32px}
+.sec-head .lead{font-size:1.15rem;color:var(--muted)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:.75rem;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);width:max-content}
+.tag i{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--good)}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px}
+.grid2>*,.grid3>*{min-width:0}
+.stack{display:grid;gap:14px}
+
+/* hero */
+.hero{padding-block:56px 40px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+@media (max-width:860px){.hero-grid{grid-template-columns:1fr}}
+.hero .sub{font-size:1.2rem;color:var(--muted);margin-top:16px}
+.hero .by{margin-top:20px;font-size:.95rem}
+.scope{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.scope-top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);gap:8px;flex-wrap:wrap}
+.scope canvas{display:block;width:100%;height:170px}
+.scope-ctl{padding:12px 14px;border-top:1px solid var(--line);display:grid;gap:8px}
+.scope-ctl label{font-size:.9rem;display:flex;justify-content:space-between;gap:8px}
+input[type=range]{width:100%;accent-color:var(--trace)}
+.bands{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-items:end;height:64px}
+.bands div{background:var(--trace);border-radius:3px 3px 0 0;position:relative;min-height:2px;transition:height .2s}
+.bands span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-family:var(--f-mono);font-size:.7rem;color:var(--muted)}
+
+/* journey strip */
+.journey{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin-top:40px;position:relative}
+.journey::before{content:"";position:absolute;left:4%;right:4%;top:19px;height:2px;background:var(--line)}
+.jstep{display:grid;justify-items:center;text-align:center;gap:6px;text-decoration:none;color:var(--ink);position:relative;padding:0 4px}
+.jdot{width:40px;height:40px;border-radius:50%;background:var(--card);border:2px solid var(--trace);display:grid;place-items:center;font-family:var(--f-mono);font-weight:600;font-size:.8rem;color:var(--trace)}
+.jstep:hover .jdot{background:var(--trace);color:var(--card)}
+.jstep b{font-family:var(--f-display);font-size:.95rem}
+.jstep small{color:var(--muted);font-size:.8rem;line-height:1.3}
+@media (max-width:700px){.journey{grid-template-columns:repeat(3,1fr);row-gap:24px}.journey::before{display:none}}
+
+/* glossary terms */
+.g{border-bottom:1px dotted var(--trace);cursor:help;position:relative}
+#tip{position:fixed;z-index:50;max-width:300px;background:var(--ink);color:var(--card);padding:10px 12px;border-radius:8px;font-size:.88rem;line-height:1.45;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+
+/* states diagram */
+.states{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.states{grid-template-columns:1fr}}
+.state{border:1px solid var(--line);border-radius:var(--r);padding:16px;background:var(--card);text-align:left;display:grid;gap:6px;border-top:4px solid var(--c)}
+.state[aria-pressed="true"]{box-shadow:0 0 0 2px var(--c)}
+.state b{font-family:var(--f-display);font-size:1.1rem}
+
+/* problem cards */
+.prob{display:grid;gap:8px}
+.prob .n{font-family:var(--f-mono);color:var(--trace);font-weight:600}
+
+/* objective blocks */
+.obj-hd{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.obj-badge{font-family:var(--f-display);font-weight:800;font-size:2.4rem;color:var(--trace);line-height:1;min-width:64px}
+.qbox{border-left:3px solid var(--trace);padding:4px 0 4px 16px;font-size:1.08rem}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:.95rem}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+
+/* big numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px}
+.num{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.num .v{font-family:var(--f-display);font-weight:800;font-size:2rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.num .l{font-size:.88rem;color:var(--muted)}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+@media (max-width:760px){.pipe{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stg{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 4px;text-align:center;display:grid;gap:2px}
+.stg .sn{font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+.stg .sl{font-size:.78rem;font-weight:600;line-height:1.2}
+.stg .st{width:8px;height:8px;border-radius:50%;margin:2px auto 0;background:var(--good)}
+.stg .st.rev{background:var(--warn)}
+.stg[aria-pressed="true"]{border-color:var(--trace);background:var(--trace-soft)}
+.stg-detail{margin-top:14px;min-height:120px}
+
+/* toggle pill */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;padding:6px 14px;font-size:.88rem;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--trace);color:var(--card)}
+
+/* charts */
+svg text{fill:var(--ink);font-family:var(--f-body)}
+svg .ax{stroke:var(--line)}
+svg .lbl{fill:var(--muted);font-size:12px}
+.chart{width:100%;height:auto;display:block}
+.scroll-x{overflow-x:auto}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* funnel */
+.funnel{display:grid;gap:8px}
+.frow{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;font-size:.92rem}
+@media (max-width:520px){.frow{grid-template-columns:96px 1fr 40px}}
+.fbar{height:26px;border-radius:5px;background:var(--trace);transition:width .5s}
+.frow .c{font-family:var(--f-mono);text-align:right}
+
+/* modules tabs */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:10px 14px;text-align:left;display:grid;gap:2px;min-width:0}
+.tabs button b{font-family:var(--f-display)}
+.tabs button small{color:var(--muted)}
+.tabs button[aria-selected="true"]{border-color:var(--trace);box-shadow:0 0 0 1px var(--trace)}
+.field{display:grid;gap:4px}
+.field label{font-size:.9rem;font-weight:600}
+.field input,.field select{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);width:100%}
+.verdict{border-radius:8px;padding:12px 14px;font-weight:600;border:1px solid var(--line)}
+.verdict.ok{border-color:var(--good);color:var(--good)}
+.verdict.no{border-color:var(--muted);color:var(--muted)}
+.report{font-family:var(--f-mono);font-size:.82rem;line-height:1.55;background:var(--paper);border:1px dashed var(--line);border-radius:8px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.waffle{display:flex;flex-wrap:wrap;gap:3px;max-width:100%}
+.waffle span{width:14px;height:14px;border-radius:3px;background:var(--grid);border:1px solid var(--line)}
+.waffle span.hit{background:var(--healthy);border-color:var(--healthy)}
+.waffle span.fa{background:var(--bad);border-color:var(--bad)}
+
+/* timeline */
+.tl{display:grid;gap:0;position:relative;padding-left:28px}
+.tl::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tli{position:relative;padding-bottom:18px;display:grid;gap:2px}
+.tli::before{content:"";position:absolute;left:-24px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--trace)}
+.tli.key::before{background:var(--trace)}
+.tli .d{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.filter button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:.85rem}
+.filter button[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+
+/* pubs table */
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.pill{display:inline-block;font-size:.78rem;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.pill.sub{color:var(--good)}.pill.prep{color:var(--warn)}
+
+/* quiz */
+.quiz{display:grid;gap:16px}
+.qq{display:grid;gap:8px}
+.qq .opts{display:flex;gap:8px;flex-wrap:wrap}
+.qq .opts button{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:8px 12px;font-size:.92rem;text-align:left}
+.qq .opts button.right{border-color:var(--good);color:var(--good);font-weight:700}
+.qq .opts button.wrong{border-color:var(--bad);color:var(--bad)}
+.qq .fb{font-size:.92rem;color:var(--muted)}
+
+footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+.note{font-size:.85rem;color:var(--muted)}
+.callout{border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:8px;padding:14px 16px}
+
+/* animated explainers */
+.anim{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:24px}
+.anim-hd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+.anim canvas{display:block;width:100%;height:280px}
+.anim-ft{display:grid;gap:12px;padding:14px 16px;border-top:1px solid var(--line)}
+.ctrls{display:flex;gap:6px;flex-wrap:wrap}
+.ctrls button{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:7px 12px;font-size:.88rem;font-weight:600}
+.ctrls button.primary{background:var(--trace);color:var(--card);border-color:var(--trace)}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:3px 10px;font-size:.78rem;font-family:var(--f-mono);color:var(--muted)}
+.dots button[aria-current="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.cap{min-height:3.4em;max-width:80ch}
+.cap b{font-family:var(--f-display)}
+#cvSvg circle{transition:transform .7s cubic-bezier(.3,.7,.2,1),fill .3s}
+@media (prefers-reduced-motion: reduce){#cvSvg circle{transition:none}}
+.reveal{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.pre{transform:translateY(22px)}
+@media (prefers-reduced-motion: reduce){.reveal,.reveal.pre{transition:none;transform:none}}
+.journey .pulse{position:absolute;top:15px;left:4%;width:10px;height:10px;border-radius:50%;background:var(--trace);box-shadow:0 0 0 4px var(--trace-soft);animation:travel 7s linear infinite;z-index:0}
+.jstep{z-index:1}
+@keyframes travel{from{left:4%}to{left:96%}}
+@media (max-width:700px){.journey .pulse{display:none}}
+@media (prefers-reduced-motion: reduce){.journey .pulse{animation:none;display:none}}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+</style>
+
+<div class="bar">
+  <div class="wrap">
+    <span class="brand">BCI · DoC</span>
+    <nav class="chan" id="chan" aria-label="Sections">
+      <a href="#story">Problem</a><a href="#data">Data</a><a href="#o1">O1</a><a href="#o2">O2</a><a href="#o3">O3</a><a href="#o4">O4</a><a href="#method">How</a><a href="#results">Results</a><a href="#papers">Papers</a>
+    </nav>
+    <div class="mode" role="group" aria-label="Explanation level">
+      <button id="mPlain" aria-pressed="true">Plain</button><button id="mTech" aria-pressed="false">Technical</button>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">PhD project · D Y Patil International University, Pune</div>
+        <h1 style="margin-top:12px">Brain–Computer Interface for Neurorehabilitation</h1>
+        <p class="sub">Can brain waves help doctors understand patients who cannot move or speak after a severe brain injury? This page walks through the whole project, from the first question to the final results, in four objectives.</p>
+        <p class="by"><b>Raji Ajith Panickar</b> · <span class="muted">EEG harmonisation, biomarkers, machine learning and an interpretable assessment-support framework for disorders of consciousness</span></p>
+        <p class="note" style="margin-top:14px">Use <b>Plain</b> or <b>Technical</b> at the top to change how much detail you see. Underlined words show a short definition.</p>
+      </div>
+      <div class="scope" aria-label="Interactive EEG illustration">
+        <div class="scope-top">
+          <span class="eyebrow">C3–C4 · 128 Hz · illustration</span>
+          <span class="mono" id="ratioOut" style="font-size:.85rem">θ/α = 1.00</span>
+        </div>
+        <canvas id="eeg" aria-label="Synthetic EEG trace"></canvas>
+        <div class="scope-ctl">
+          <label for="slow"><span>Move the slider: more alpha ⟷ more theta</span><span class="mono" id="slowOut">50</span></label>
+          <input id="slow" type="range" min="0" max="100" value="50">
+          <div class="bands" id="bands" aria-hidden="true">
+            <div><span>δ 1–4</span></div><div><span>θ 4–8</span></div><div><span>α 8–13</span></div><div><span>β 13–30</span></div>
+          </div>
+          <p class="note" style="margin-top:22px">This is a made-up signal to show the idea. The project's main finding is about this ratio: the <span class="g" data-g="theta">theta</span>/<span class="g" data-g="alpha">alpha</span> ratio was higher in <span class="g" data-g="mcs">MCS</span> than in <span class="g" data-g="vs">VS/UWS</span> patients.</p>
+        </div>
+      </div>
+    </div>
+
+    <nav class="journey" aria-label="Project journey">
+      <span class="pulse" aria-hidden="true"></span>
+      <a class="jstep" href="#story"><span class="jdot">?</span><b>Problem</b><small>Why it matters</small></a>
+      <a class="jstep" href="#o1"><span class="jdot">O1</span><b>Clean</b><small>Make data comparable</small></a>
+      <a class="jstep" href="#o2"><span class="jdot">O2</span><b>Measure</b><small>Find brain markers</small></a>
+      <a class="jstep" href="#o3"><span class="jdot">O3</span><b>Predict</b><small>Test AI models</small></a>
+      <a class="jstep" href="#o4"><span class="jdot">O4</span><b>Support</b><small>Build the framework</small></a>
+      <a class="jstep" href="#results"><span class="jdot">✓</span><b>Results</b><small>What we learned</small></a>
+    </nav>
+  </div>
+</header>
+
+<!-- PROBLEM -->
+<section id="story">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">The starting point</span>
+      <h2>Awake, but are they aware?</h2>
+      <p class="lead">After a severe brain injury (trauma, lack of oxygen, stroke), some people open their eyes but show little or no sign of awareness. Doctors call this a <span class="g" data-g="doc">disorder of consciousness (DoC)</span>. Click each state to learn more.</p>
+    </div>
+
+    <div class="states" id="states">
+      <button class="state" style="--c:var(--vs)" data-s="vs" aria-pressed="true"><span class="eyebrow">Lower awareness</span><b>VS/UWS</b><span class="muted">Vegetative state / unresponsive wakefulness syndrome</span></button>
+      <button class="state" style="--c:var(--mcs)" data-s="mcs" aria-pressed="false"><span class="eyebrow">Some awareness</span><b>MCS</b><span class="muted">Minimally conscious state</span></button>
+      <button class="state" style="--c:var(--healthy)" data-s="h" aria-pressed="false"><span class="eyebrow">Reference</span><b>Healthy</b><span class="muted">Healthy volunteers doing a task</span></button>
+    </div>
+    <div class="panel" id="stateInfo" style="margin-top:12px"></div>
+
+    <h3 style="margin-top:48px;margin-bottom:16px">Three problems this project set out to solve</h3>
+    <div class="grid3">
+      <div class="panel prob"><span class="n">Problem 1</span><h4>Messy, different data</h4><p>EEG datasets are small and recorded in different ways (different electrodes, speeds, references). Methods built on one rarely work on another.</p><span class="tag">→ Objective 1</span></div>
+      <div class="panel prob"><span class="n">Problem 2</span><h4>Over-optimistic AI</h4><p>Many studies report very high accuracy for telling MCS from VS/UWS, but they used few patients and sometimes let test data "leak" into training.</p><span class="tag">→ Objectives 2 and 3</span></div>
+      <div class="panel prob"><span class="n">Problem 3</span><h4>Doctors need more than a label</h4><p>They need to know if a change between two tests is real or just noise, and whether a "command-following" test can be trusted.</p><span class="tag">→ Objective 4</span></div>
+    </div>
+
+    <div class="panel" style="margin-top:20px">
+      <span class="eyebrow">Aim of the thesis</span>
+      <p style="margin-top:8px;font-size:1.1rem">To develop and evaluate an EEG-based, BCI-oriented approach that can support the assessment and rehabilitation of patients with disorders of consciousness, using public data and analyses fixed in advance.</p>
+      <p class="note" style="margin-top:10px">An earlier proposal version described a motor-imagery BCI with the Emotiv EPOC X headset. The objectives were revised to the DoC version shown here. Motor imagery is still part of the work (healthy datasets in O1, command-following test in O4).</p>
+    </div>
+  </div>
+</section>
+
+<!-- DATA -->
+<section id="data">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Raw material</span>
+      <h2>Three public datasets</h2>
+      <p class="lead">No new recordings were made. All work is a secondary analysis of public, anonymous data, so anyone can repeat it.</p>
+    </div>
+    <div class="grid3">
+      <div class="panel stack">
+        <span class="tag"><i style="background:var(--mcs)"></i>Patients</span>
+        <h3>DoC overnight recordings</h3>
+        <dl class="kv"><dt>Who</dt><dd>Adults with long-lasting DoC</dd><dt>Size</dt><dd>42 files → 41 unique patients</dd><dt>Signal</dt><dd>6 channels, 128 Hz, one night (4–8 h)</dd><dt>Task</dt><dd>None (sleep / rest)</dd><dt>Used in</dt><dd>O1–O4</dd></dl>
+      </div>
+      <div class="panel stack">
+        <span class="tag"><i></i>Healthy</span>
+        <h3>OpenBMI</h3>
+        <dl class="kv"><dt>Who</dt><dd>Healthy adults</dd><dt>Size</dt><dd>54 people, 2 days each</dd><dt>Signal</dt><dd>62 channels, 1000 Hz</dd><dt>Task</dt><dd>Imagine left / right hand</dd><dt>Used in</dt><dd>O1, O2, O4</dd></dl>
+      </div>
+      <div class="panel stack">
+        <span class="tag"><i></i>Healthy</span>
+        <h3>BCI Competition IV-2a</h3>
+        <dl class="kv"><dt>Who</dt><dd>Healthy adults</dd><dt>Size</dt><dd>9 people, 2 days each</dd><dt>Signal</dt><dd>22 channels, 250 Hz</dd><dt>Task</dt><dd>4-class motor imagery</dd><dt>Used in</dt><dd>O1, O4</dd></dl>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:20px">
+      <h4>A detective story: the duplicate patient</h4>
+      <p style="margin-top:6px">While writing the thesis, we found that two patient files (Patient 40 and Patient 42, both VS/UWS) were exactly the same recording, byte for byte (identical SHA-256 fingerprint). Patient 42 was removed and <b>every analysis in O1–O4 was run again</b>. All numbers on this page come from those re-runs: <b>37 patients (11 MCS, 26 VS/UWS)</b> after quality control.</p>
+    </div>
+  </div>
+</section>
+
+<!-- O1 -->
+<section id="o1">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="obj-hd"><span class="obj-badge">O1</span><div class="stack" style="gap:6px"><span class="eyebrow">Objective 1 · Harmonisation</span><h2>Make very different recordings comparable</h2></div></div>
+      <p class="qbox">To develop a standardised, protocol-aware EEG preprocessing and harmonisation pipeline for heterogeneous healthy motor-imagery and DoC recordings.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="stack">
+        <h3>What we did</h3>
+        <p><span class="p">Think of three recordings made with different microphones in different rooms. Before you compare voices, you must make the recordings sound alike. We built a 16-step "cleaning line" that checks every file, brings all signals to the same speed (128 Hz), removes noise, and cuts them into equal pieces. Only one pair of electrodes, <b>C3–C4</b> (over the left and right motor areas), exists in every dataset, so it became the common ground.</span><span class="t">A 16-stage pipeline: checksum verification of 169 raw files, event/label recovery, channel-role and reference documentation, sampling audit, resampling to 128 Hz, 1–30 Hz zero-phase FIR, re-referencing (common average over 21 shared electrodes for the healthy sets; reference-free bipolar C3–C4 for cross-dataset work), artefact rejection, epoching (MI trials) or 30-s windows (DoC nights), and feature computation. Each stage writes explicit checks and a lineage record. Reliability: ICC(2,1); group differences: Cliff's δ with FDR control.</span></p>
+        <p class="note">Click any stage to see what it checked. Green = passed, amber = passed after human review.</p>
+      </div>
+      <div class="panel">
+        <div class="pipe" id="pipe"></div>
+        <div class="stg-detail" id="stgDetail"></div>
+      </div>
+    </div>
+
+    <div class="anim" id="cleanAnim">
+      <div class="anim-hd"><h4>Watch the cleaning: one recording through the pipeline</h4><div class="ctrls"><button data-a="prev">◀ Back</button><button data-a="play" class="primary">▶ Play</button><button data-a="next">Next ▶</button></div></div>
+      <canvas aria-label="Animated EEG cleaning steps"></canvas>
+      <div class="anim-ft"><div class="dots"></div><p class="cap"></p><p class="note">Illustration with a made-up signal, time shortened.</p></div>
+    </div>
+
+    <h3 style="margin:40px 0 16px">What we found</h3>
+    <div class="nums">
+      <div class="num"><div class="v">169</div><div class="l">files (68.4 GB) passed integrity checks</div></div>
+      <div class="num"><div class="v">102</div><div class="l">automatic checks: 96 passed, 6 reviewed, 0 failed</div></div>
+      <div class="num"><div class="v">0.90–0.93</div><div class="l">first half vs second half of the night (<span class="g" data-g="icc">ICC</span>)</div></div>
+      <div class="num"><div class="v">5–10 min</div><div class="l">of clean data was enough for ICC ≥ 0.9</div></div>
+    </div>
+
+    <div class="grid2" style="margin-top:20px">
+      <div class="panel stack">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+          <h4>Did harmonisation work?</h4>
+          <div class="seg" role="group" aria-label="Before or after harmonisation"><button id="hBefore" aria-pressed="false">Before</button><button id="hAfter" aria-pressed="true">After</button></div>
+        </div>
+        <svg class="chart" viewBox="0 0 420 150" id="harmSvg" role="img" aria-label="Difference between the two healthy datasets before and after harmonisation"></svg>
+        <p class="note"><span class="p">The two healthy datasets should look alike because both are healthy people. Before harmonisation they looked quite different; after, the gap shrank by about 70%, and the expected left/right-hand brain pattern was kept.</span><span class="t">Median |Cliff's δ| between OpenBMI and BCI IV-2a: 0.55 → 0.15 after reference harmonisation; contralateral MI desynchronisation preserved (F1 lateralisation q ≤ 0.04 in both MI datasets).</span></p>
+      </div>
+      <div class="panel stack">
+        <h4>Surprises the checks caught</h4>
+        <ul style="margin:0;padding-left:20px;display:grid;gap:8px">
+          <li>One patient's C4 channel was really recorded at 32 Hz, not 128 Hz, so its fast frequencies above 14 Hz were masked.</li>
+          <li>The two DoC channel sets were the same electrodes under two references. This is why C3–C4 became the basis for comparison.</li>
+          <li>The automatic artefact rule agreed poorly with expert marks (<span class="mono">κ = 0.14</span>), but it did not change the averaged features.</li>
+          <li>MCS vs VS/UWS differences were moderate (<span class="mono">|δ| 0.19–0.43</span>) but none survived correction for many tests (lowest <span class="mono">q = 0.16</span>). O2 looks at this more closely.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:20px"><b>In one sentence:</b> heterogeneous EEG can be harmonised, within limits; only C3–C4 is shared by all recordings, and healthy-vs-patient comparisons stay mixed up with recording state and equipment.</div>
+  </div>
+</section>
+
+<!-- O2 -->
+<section id="o2">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="obj-hd"><span class="obj-badge">O2</span><div class="stack" style="gap:6px"><span class="eyebrow">Objective 2 · Features</span><h2>Which brain-wave measures differ between MCS and VS/UWS?</h2></div></div>
+      <p class="qbox">To extract and evaluate temporal, spectral, nonlinear, connectivity and complexity EEG features that distinguish healthy participants and patients in MCS and VS/UWS.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="stack">
+        <h3>What we did</h3>
+        <p><span class="p">From each clean night we computed 58 numbers ("features") that describe the brain waves: how much power is in each rhythm, how complex or predictable the signal is, and how well the two sides of the brain talk to each other. Then we asked: which features are clearly different between MCS and VS/UWS? A feature had to pass <b>three tests</b>, decided before we looked at the data:</span><span class="t">58 features in prespecified families: spectral (relative band power, band ratios, aperiodic slope), nonlinear/complexity (permutation entropy, sample entropy, Lempel–Ziv, Hjorth) and connectivity (weighted phase lag index). MCS vs VS/UWS compared with Cliff's δ, bootstrap CIs and FDR within families. Prespecified pass criteria:</span></p>
+        <ol style="margin:0;padding-left:22px;display:grid;gap:6px">
+          <li><b>Big enough</b>: <span class="p">a medium or larger difference</span><span class="t">|δ| ≥ 0.33 with CI excluding 0</span></li>
+          <li><b>Repeatable</b>: <span class="p">similar value in both halves of the night</span><span class="t">lower bound of split-night ICC ≥ 0.50</span></li>
+          <li><b>Robust</b>: <span class="p">same direction whatever reasonable choice we made</span><span class="t">same sign in every sensitivity and leave-one-out analysis</span></li>
+        </ol>
+      </div>
+      <div class="panel stack">
+        <h4>From 52 assessed features to 12 passed on</h4>
+        <div class="funnel" id="funnel"></div>
+        <p class="note">Tier 1 = passed all three tests and the strict multiple-testing correction. Tier 2 = passed the three tests without it. The 12 features were handed to O3.</p>
+      </div>
+    </div>
+
+    <div class="anim" id="decAnim">
+      <div class="anim-hd"><h4>From brain wave to one number: how the θ/α ratio is made</h4>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Example group" id="decSeg"><button data-g="mcs" aria-pressed="true">MCS-like</button><button data-g="vs" aria-pressed="false">VS/UWS-like</button></div>
+        <div class="ctrls"><button data-a="prev">◀</button><button data-a="play" class="primary">▶ Play</button><button data-a="next">▶</button></div></div></div>
+      <canvas aria-label="Animated decomposition of EEG into rhythms"></canvas>
+      <div class="anim-ft"><div class="dots"></div><p class="cap"></p><p class="note">Illustration: the two example signals exaggerate the real group difference so it is easy to see.</p></div>
+    </div>
+
+    <h3 style="margin:40px 0 8px">How big is a difference? Try it</h3>
+    <p class="muted" style="margin-bottom:16px"><span class="g" data-g="delta">Cliff's δ</span> runs from −1 to +1. It answers: if you pick one MCS patient and one VS/UWS patient at random, how much more likely is the MCS value to be higher? 0 means no difference.</p>
+    <div class="grid2">
+      <div class="panel stack">
+        <div class="seg" role="group" aria-label="Choose a feature" id="featSeg">
+          <button data-d="0.65" aria-pressed="true">θ/α ratio</button><button data-d="0.45" aria-pressed="false">δ/α ratio</button><button data-d="-0.08" aria-pressed="false">alpha wPLI</button>
+        </div>
+        <label for="dSlider" style="display:flex;justify-content:space-between;font-size:.9rem"><span>Or drag to any δ</span><span class="mono" id="dOut">δ = +0.65</span></label>
+        <input type="range" id="dSlider" min="-100" max="100" value="65">
+        <svg class="chart" viewBox="0 0 420 170" id="distSvg" role="img" aria-label="Two overlapping distributions"></svg>
+        <div class="legend"><span><i style="background:var(--mcs)"></i>MCS</span><span><i style="background:var(--vs)"></i>VS/UWS</span></div>
+        <p id="dText" class="note"></p>
+      </div>
+      <div class="panel stack">
+        <h4>Key results (C3–C4, MCS vs VS/UWS)</h4>
+        <svg class="chart" viewBox="0 0 420 200" id="forestSvg" role="img" aria-label="Effect sizes with confidence intervals"></svg>
+        <p class="note">Dots are Cliff's δ; lines are 95% confidence intervals (shown where reported). Positive = higher in MCS.</p>
+      </div>
+    </div>
+
+    <div class="grid3" style="margin-top:20px">
+      <div class="panel stack"><span class="tag"><i></i>Main finding</span><p>The <b>theta/alpha ratio</b> at C3–C4 was higher in MCS: <span class="mono">δ = +0.65 (0.36–0.88), q = 0.004</span>, split-night ICC 0.86. It stayed between +0.56 and +0.65 in all sensitivity checks.</p></div>
+      <div class="panel stack"><span class="tag"><i style="background:var(--muted)"></i>No effect</span><p>The main <b>connectivity</b> feature (alpha wPLI) showed no difference: <span class="mono">δ = −0.08, q = 0.727</span>. The two sides "talking" did not separate the groups.</p></div>
+      <div class="panel stack"><span class="tag"><i style="background:var(--warn)"></i>Caution</span><p>The 14 C3–C4 features were very <b>redundant</b>: one component explained 82.7% of variance, about 4 truly independent features. Automatic sleep staging (YASA) failed a plausibility test in DoC, so it was not used.</p></div>
+    </div>
+    <div class="panel" style="margin-top:20px"><b>In one sentence:</b> one spectral signal, a higher theta/alpha ratio over C3–C4, distinguishes MCS from VS/UWS overnight. <span class="t">The direction is opposite to awake EEG studies and may reflect sleep organisation; across all families (post hoc) it is borderline, q = 0.075.</span><span class="p">This is the opposite direction to what awake EEG studies show, which may be because these were overnight (sleep) recordings.</span></div>
+  </div>
+</section>
+
+<!-- O3 -->
+<section id="o3">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="obj-hd"><span class="obj-badge">O3</span><div class="stack" style="gap:6px"><span class="eyebrow">Objective 3 · Machine learning</span><h2>Can AI tell MCS from VS/UWS?</h2></div></div>
+      <p class="qbox">To develop and evaluate machine-learning and deep-learning models that use the extracted features to differentiate healthy, MCS and VS/UWS groups reliably.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="stack">
+        <h3>What we did</h3>
+        <p><span class="p">We trained many kinds of models, from simple ones (logistic regression) to deep neural networks (EEGNet), and compared them fairly with the simplest option: one single feature. Each patient was used <b>either</b> for training <b>or</b> for testing, never both, so the models could not "cheat". We repeated the test 100 times with different splits, and shuffled the labels to see what pure luck looks like.</span><span class="t">Logistic regression, SVM and random forest on FS1 (9 C3–C4 features fixed before any group comparison), FS2 (all 16 C3–C4) and FS3 (all 58, selection inside each fold); EEGNet and ShallowConvNet on raw C3–C4; an MLP; single-feature baselines. Primary model (FS1 LR) and hypotheses prespecified. Nested stratified 5-fold CV × 100 repeats, split by patient, full-pipeline permutation tests, calibration, split-night prediction reliability, Riley sample-size calculation; reported per TRIPOD+AI.</span></p>
+        <div class="panel" style="padding:16px">
+          <h4><span class="g" data-g="auc">AUC</span> in one line</h4>
+          <p class="note" style="margin-top:4px">0.5 = coin toss. 1.0 = perfect. Above about 0.7 starts to be useful; the confidence interval tells you how sure we are.</p>
+        </div>
+      </div>
+      <div class="panel stack">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+          <h4>How well each approach separated MCS from VS/UWS</h4>
+          <label style="font-size:.88rem;display:flex;gap:6px;align-items:center"><input type="checkbox" id="ciTog" checked> show 95% CI</label>
+        </div>
+        <svg class="chart" viewBox="0 0 440 220" id="aucSvg" role="img" aria-label="AUC by model"></svg>
+        <p class="note">Hatched line at 0.5 = chance. Relative alpha alone was the only one with a significant permutation test (p = 0.030).</p>
+      </div>
+    </div>
+
+    <div class="anim">
+      <div class="anim-hd"><h4>How we tested fairly: patient-level cross-validation</h4><div class="ctrls"><button id="cvPlay" class="primary">▶ Play cross-validation</button><button id="permPlay">Shuffle labels (permutation test)</button></div></div>
+      <div class="grid2" style="padding:16px;gap:16px">
+        <svg class="chart" viewBox="0 0 600 300" id="cvSvg" role="img" aria-label="37 patients moving between training and test groups"></svg>
+        <svg class="chart" viewBox="0 0 420 300" id="permSvg" role="img" aria-label="Histogram of AUC values with shuffled labels"></svg>
+      </div>
+      <div class="anim-ft"><div class="legend"><span><i style="background:var(--mcs)"></i>MCS patient (11)</span><span><i style="background:var(--vs)"></i>VS/UWS patient (26)</span></div><p class="cap" id="cvCap"><b>Ready.</b> Press Play to see how each patient is held out for testing, or shuffle the labels to see what "pure luck" looks like.</p></div>
+    </div>
+
+    <div class="grid2" style="margin-top:20px">
+      <div class="panel stack">
+        <h4>Why the models could not do better: too few patients</h4>
+        <canvas id="ssCanvas" style="width:100%;height:auto;display:block" aria-label="37 patients out of 1106 needed"></canvas>
+        <div class="legend"><span><i style="background:var(--trace)"></i>37 patients available</span><span><i style="background:var(--grid);border:1px solid var(--line)"></i>needed: 530 (min) to 1106</span></div>
+        <p class="note">A formal sample-size calculation (Riley et al.) says the primary model needs 530–1106 patients. We had 37. Removing just the one duplicate patient changed model AUCs by up to 0.07, about as big as the differences between models.</p>
+      </div>
+      <div class="panel stack">
+        <h4>Results in plain words</h4>
+        <ul style="margin:0;padding-left:20px;display:grid;gap:8px">
+          <li>The main model was <b>no better than chance</b>: AUC 0.552 (0.360–0.748), permutation p = 0.247.</li>
+          <li>No machine-learning or deep-learning model was reliably better than one single feature.</li>
+          <li><b>Relative alpha power alone</b>: AUC 0.668 (0.462–0.846), p = 0.030, and very repeatable (ICC 0.916).</li>
+          <li>Healthy vs DoC was almost perfect (AUC 0.990), but that is mostly because they were recorded differently, so it is only exploratory.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:20px"><b>In one sentence:</b> with 37 patients, a single reliable index is more defensible than a complex classifier, and it should be used for <b>monitoring</b>, not diagnosis. This "negative" result is honest and valuable: it shows why many published high accuracies are likely too optimistic.</div>
+  </div>
+</section>
+
+<!-- O4 -->
+<section id="o4">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="obj-hd"><span class="obj-badge">O4</span><div class="stack" style="gap:6px"><span class="eyebrow">Objective 4 · BCI-oriented framework</span><h2>A tool that helps, without claiming to diagnose</h2></div></div>
+      <p class="qbox">To develop an interpretable, BCI-oriented neurorehabilitation framework that combines the EEG biomarkers of Objective 2 with the predictive models of Objective 3, to support assessment and rehabilitation decisions for patients with DoC.</p>
+      <p class="lead">Because O3 showed that no model can safely diagnose, the framework does three honest things instead. Try each module.</p>
+    </div>
+
+    <div class="tabs" role="tablist" id="mTabs">
+      <button role="tab" aria-selected="true" data-m="m1"><b>M1 · Monitoring</b><small>Is a change real?</small></button>
+      <button role="tab" aria-selected="false" data-m="m2"><b>M2 · Command following</b><small>Can the brain respond?</small></button>
+      <button role="tab" aria-selected="false" data-m="m3"><b>M3 · Report</b><small>Safe written summary</small></button>
+    </div>
+
+    <div class="panel" data-pane="m1">
+      <div class="grid2">
+        <div class="stack">
+          <h3>M1 · Monitoring index</h3>
+          <p><span class="p">Uses relative alpha power at C3–C4, the most repeatable measure from O3. If a patient is recorded twice, a difference smaller than the <span class="g" data-g="mdc">minimal detectable change (MDC)</span> could be just measurement noise.</span><span class="t">Relative alpha at C3–C4; split-night ICC 0.910 (0.773–0.965); MDC₉₅ = 1.96·√2·SEM = 0.0251 (≈52% of cohort median, 1.45× the MCS–VS/UWS median gap). Simulation: a change of ~1.5–2 MDC₉₅ is needed for 80% detection.</span></p>
+          <div class="nums">
+            <div class="num"><div class="v">0.910</div><div class="l">ICC (repeatability)</div></div>
+            <div class="num"><div class="v">0.0251</div><div class="l">MDC₉₅</div></div>
+            <div class="num"><div class="v">25 / 37</div><div class="l">patients where EEG did not separate the two diagnoses</div></div>
+          </div>
+        </div>
+        <div class="stack">
+          <h4>Try it: compare two recordings (example values)</h4>
+          <div class="grid2" style="gap:12px">
+            <div class="field"><label for="ra1">Relative alpha, visit 1</label><input id="ra1" type="number" step="0.001" min="0" max="1" value="0.045"></div>
+            <div class="field"><label for="ra2">Relative alpha, visit 2</label><input id="ra2" type="number" step="0.001" min="0" max="1" value="0.074"></div>
+          </div>
+          <svg class="chart" viewBox="0 0 420 90" id="mdcSvg" role="img" aria-label="Change compared with MDC"></svg>
+          <div class="verdict" id="mdcVerdict"></div>
+          <p class="note">Example numbers only, not a real patient.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" data-pane="m2" hidden>
+      <div class="grid2">
+        <div class="stack">
+          <h3>M2 · Command-following test</h3>
+          <p><span class="p">The patient is asked to imagine moving the left or right hand. A detector, trained on healthy people, checks whether the brain changes on command. The most important safety question: <b>how often does it say "yes" when the patient could not possibly respond?</b> We measured this on DoC nights with random fake commands. Rule set in advance: stop if false alarms exceed 10%.</span><span class="t">CSP + LDA on C3/C4 trained on healthy MI, permutation test of left vs right imagery. Without DoC MI recordings, the primary safety endpoint is the false-alarm rate on task-free DoC EEG with random pseudo-commands; stop rule ≤ 10% (target 5%).</span></p>
+          <div class="seg" role="group" aria-label="Dataset" id="m2Seg">
+            <button data-k="ob" aria-pressed="true">OpenBMI healthy</button><button data-k="bci" aria-pressed="false">BCI IV-2a healthy</button><button data-k="doc" aria-pressed="false">DoC (no task)</button>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="waffle" id="waffle" aria-label="Each square is one person"></div>
+          <div class="verdict ok" id="m2Text"></div>
+          <p class="note">Each square is one person. Low sensitivity with only two motor channels is the main limitation, and it is measured and stated.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" data-pane="m3" hidden>
+      <div class="grid2">
+        <div class="stack">
+          <h3>M3 · Rule-based report</h3>
+          <p><span class="p">The report combines M1 and M2 in fixed sentences. It always prints its limits, and an automatic checker blocks forbidden phrases such as "the patient is conscious" or "diagnosis: MCS". 111 reports were generated and all passed.</span><span class="t">Fixed-wording templates, always-printed limitations, and an automated forbidden-claims audit; mapped to DECIDE-AI. 111 reports generated, 0 violations.</span></p>
+          <div class="field"><label for="r1">M1: change between visits</label><select id="r1"><option value="up">Increase larger than MDC</option><option value="same" selected>Within MDC (no detectable change)</option><option value="down">Decrease larger than MDC</option></select></div>
+          <div class="field"><label for="r2">M2: command-following test</label><select id="r2"><option value="pos">Significant motor-imagery response</option><option value="neg" selected>No significant response</option></select></div>
+          <div class="field"><label for="r3">Try to add a sentence of your own</label><input id="r3" type="text" value="Diagnosis: the patient is conscious."></div>
+        </div>
+        <div class="stack">
+          <h4>Generated report (example)</h4>
+          <div class="report" id="report"></div>
+          <div class="verdict" id="audit"></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:20px"><b>In one sentence:</b> a useful framework need not diagnose; it reports a monitoring index with known error, a command-following test with a controlled false-alarm rate (5.4%), and a report free of unsupported claims.</div>
+  </div>
+</section>
+
+<!-- METHOD -->
+<section id="method">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">How the work was done</span>
+      <h2>Rules that make the results trustworthy</h2>
+      <p class="lead">How results are obtained matters as much as the results. These practices made a "negative" result credible and caught errors early.</p>
+    </div>
+    <div class="grid3">
+      <div class="panel stack"><h4>Plans frozen first</h4><p>Each objective's analysis plan, thresholds and main endpoints were locked (with a SHA-256 fingerprint) <b>before</b> looking at the data. No moving the goalposts.</p></div>
+      <div class="panel stack"><h4>Human approval gates</h4><p>Every step wrote a review document and stopped for explicit approval before the next ran. Any change to a frozen plan was logged as a numbered deviation (D1, D2, ...).</p></div>
+      <div class="panel stack"><h4>Patient = unit</h4><p>A patient is never split between training and testing, and windows from one night are never counted as separate patients. This prevents inflated results.</p></div>
+      <div class="panel stack"><h4>Engineering-grade code</h4><p>One version-controlled repository per objective, pinned software, unit tests, fixed random seeds, checksummed inputs and outputs.</p></div>
+      <div class="panel stack"><h4>Every number audited</h4><p>Scripts check each number in the manuscripts against the frozen outputs. A clean-clone re-run of O4 gave identical results.</p></div>
+      <div class="panel stack"><h4>External validation planned</h4><p>Plans to test on a second DoC cohort (University of Bath) were frozen before any access to that data. Access has not been obtained yet.</p></div>
+    </div>
+
+    <h3 style="margin:48px 0 16px">Project timeline (2026)</h3>
+    <div class="filter" id="tlFilter">
+      <button data-f="all" aria-pressed="true">All</button><button data-f="o1" aria-pressed="false">O1</button><button data-f="o2" aria-pressed="false">O2</button><button data-f="o3" aria-pressed="false">O3</button><button data-f="o4" aria-pressed="false">O4</button><button data-f="pub" aria-pressed="false">Papers</button><button data-f="thesis" aria-pressed="false">Thesis</button>
+    </div>
+    <div class="tl" id="tl"></div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="results">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Where we arrived</span>
+      <h2>All results on one page</h2>
+      <p class="lead">Primary DoC set: 37 patients (11 MCS, 26 VS/UWS). Each objective answers one research question.</p>
+    </div>
+    <div class="scroll-x panel" style="padding:0">
+      <table>
+        <thead><tr><th>Obj.</th><th>Question</th><th>Key result</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td class="mono"><b>O1</b></td><td>Can different EEG be made comparable and repeatable?</td><td>102 checks, 0 failed; dataset gap |δ| 0.55 → 0.15; night-half ICC 0.90–0.93</td><td>Yes, within limits: C3–C4 is the common ground</td></tr>
+          <tr><td class="mono"><b>O2</b></td><td>Which features differ between MCS and VS/UWS?</td><td>θ/α C3–C4 higher in MCS (δ = +0.65, q = 0.004); no connectivity effect; sleep staging invalid in DoC</td><td>Spectral slowing is the robust marker; 12 features passed on</td></tr>
+          <tr><td class="mono"><b>O3</b></td><td>Do AI models beat a single feature?</td><td>Main model AUC 0.552 (p = 0.247); relative alpha AUC 0.668, ICC 0.916; 530–1106 patients needed</td><td>No reliable classifier at n = 37; use one index for monitoring</td></tr>
+          <tr><td class="mono"><b>O4</b></td><td>Can it become a safe, interpretable tool?</td><td>MDC₉₅ 0.0251; healthy detection 53.7%; DoC false alarms 5.4%; 111 audited reports</td><td>A framework with known error rates and no diagnostic claims</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid2" style="margin-top:20px">
+      <div class="panel stack">
+        <h4>What the work does not claim</h4>
+        <p>It is not a diagnostic classifier for individual patients, and the command-following module has not yet been tested in patients doing the task.</p>
+        <h4 style="margin-top:8px">Limitations</h4>
+        <p>Small sample (11 MCS), one centre, no item-level CRS-R scores linked to recordings, external validation planned but not yet done.</p>
+      </div>
+      <div class="panel stack">
+        <h4>Future work</h4>
+        <ul style="margin:0;padding-left:20px;display:grid;gap:6px">
+          <li>External validation on an independent DoC cohort with motor-imagery recordings (plans already frozen).</li>
+          <li>Repeated recordings over time, to test whether the alpha index tracks real clinical change.</li>
+          <li>Larger multi-centre samples, which the sample-size calculation shows are needed.</li>
+          <li>Low-cost, low-density headsets for bedside and home use.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin:48px 0 16px">Check your understanding</h3>
+    <div class="panel quiz" id="quiz"></div>
+  </div>
+</section>
+
+<!-- PAPERS -->
+<section id="papers">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Outputs</span>
+      <h2>Papers and thesis</h2>
+      <p class="lead">Each objective is planned as one paper and one thesis chapter. Status as of November 2026.</p>
+    </div>
+    <div class="scroll-x panel" style="padding:0">
+      <table>
+        <thead><tr><th>Obj.</th><th>Paper</th><th>Venue</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="mono"><b>O1</b></td><td>EEG harmonisation pipeline (conference); extended journal version planned</td><td>ACCT 2027</td><td><span class="pill sub">Submitted</span> <span class="note">correction to 37 patients prepared</span></td></tr>
+          <tr><td class="mono"><b>O2</b></td><td>Overnight EEG features in DoC</td><td>Journal of Neurology (Springer)</td><td><span class="pill sub">Submitted 17 Nov</span></td></tr>
+          <tr><td class="mono"><b>O3</b></td><td>Machine learning for MCS vs VS/UWS</td><td>Computer Methods and Programs in Biomedicine (Elsevier)</td><td><span class="pill sub">Submitted 17 Nov</span></td></tr>
+          <tr><td class="mono"><b>O4</b></td><td>BCI-oriented assessment-support framework</td><td>Journal of Neural Engineering (planned)</td><td><span class="pill prep">Manuscript ready</span></td></tr>
+          <tr><td class="mono"><b>All</b></td><td>PhD thesis: 9 chapters + 2 appendices; pre-synopsis drafted</td><td>DYPIU</td><td><span class="pill prep">Full draft</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap stack">
+    <p>Built from the project's frozen outputs and pre-synopsis (November 2026). All DoC numbers use the 37-patient re-runs. The EEG trace at the top and the example values in O4 are illustrations, not patient data.</p>
+  </div>
+</footer>
+<div id="tip" hidden></div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs={}, parent) => { const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; };
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- mode toggle ---------- */
+function setMode(tech){ document.body.classList.toggle("tech",tech); $("#mPlain").setAttribute("aria-pressed",!tech); $("#mTech").setAttribute("aria-pressed",tech); try{localStorage.setItem("mode",tech?"t":"p")}catch(e){} }
+$("#mPlain").onclick=()=>setMode(false); $("#mTech").onclick=()=>setMode(true);
+try{ if(localStorage.getItem("mode")==="t") setMode(true) }catch(e){}
+
+/* ---------- glossary ---------- */
+const G = {
+  doc:"Disorder of consciousness: a long-lasting state after severe brain injury where awareness is absent or reduced.",
+  mcs:"Minimally conscious state: inconsistent but reproducible signs of awareness, e.g. following a simple command sometimes.",
+  vs:"Vegetative state / unresponsive wakefulness syndrome: eyes open and close, but no purposeful behaviour is seen.",
+  theta:"Theta rhythm: brain waves at 4–8 Hz. More theta usually means a 'slower' brain.",
+  alpha:"Alpha rhythm: brain waves at 8–13 Hz, typical of a relaxed, organised brain.",
+  icc:"Intraclass correlation: how similar two measurements of the same person are. 1 = identical, above 0.9 = excellent.",
+  delta:"Cliff's delta: an effect size from −1 to +1 that does not assume a bell curve. |δ| ≥ 0.33 is medium, ≥ 0.47 large.",
+  auc:"Area under the ROC curve: the chance that the model ranks a random MCS patient above a random VS/UWS patient.",
+  mdc:"Minimal detectable change: the smallest change that is larger than measurement noise with 95% confidence."
+};
+const tip=$("#tip");
+$$(".g").forEach(g=>{ g.tabIndex=0;
+  const show=e=>{ tip.textContent=G[g.dataset.g]; tip.hidden=false; const r=g.getBoundingClientRect(); const w=Math.min(300,innerWidth-32); tip.style.maxWidth=w+"px"; let x=Math.min(Math.max(16,r.left),innerWidth-w-16); tip.style.left=x+"px"; const th=tip.offsetHeight; tip.style.top=(r.top-th-8>8? r.top-th-8 : r.bottom+8)+"px"; };
+  g.addEventListener("mouseenter",show); g.addEventListener("focus",show); g.addEventListener("click",show);
+  g.addEventListener("mouseleave",()=>tip.hidden=true); g.addEventListener("blur",()=>tip.hidden=true);
+});
+addEventListener("scroll",()=>tip.hidden=true,{passive:true});
+
+/* ---------- nav highlight ---------- */
+const links=$$("#chan a");
+const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id)); const on=links.find(a=>a.classList.contains("on")); if(on) on.scrollIntoView({block:"nearest",inline:"nearest"}); } }); },{rootMargin:"-45% 0px -50% 0px"});
+$$("section[id]").forEach(s=>io.observe(s));
+
+/* ---------- hero EEG ---------- */
+const cv=$("#eeg"), ctx=cv.getContext("2d");
+let slow=0.5, t0=0;
+function sizeCv(){ const r=cv.getBoundingClientRect(); cv.width=r.width*devicePixelRatio; cv.height=r.height*devicePixelRatio; }
+sizeCv(); addEventListener("resize",()=>{sizeCv(); drawSS();});
+const ph=[Math.random()*6,Math.random()*6,Math.random()*6,Math.random()*6];
+function amps(){ return {d:0.7, th:0.35+0.9*slow, al:1.25-0.95*slow, be:0.18}; }
+function sig(t){ const a=amps(); return a.d*Math.sin(2*Math.PI*2*t+ph[0]) + a.th*Math.sin(2*Math.PI*6*t+ph[1]) + a.al*Math.sin(2*Math.PI*10*t+ph[2])*(0.7+0.3*Math.sin(2*Math.PI*0.4*t)) + a.be*Math.sin(2*Math.PI*20*t+ph[3]) + 0.12*Math.sin(2*Math.PI*37*t*1.3); }
+function drawEEG(ts){
+  const W=cv.width,H=cv.height; ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle=css("--grid"); ctx.lineWidth=1;
+  for(let x=0;x<W;x+=W/10){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  ctx.strokeStyle=css("--trace"); ctx.lineWidth=1.6*devicePixelRatio; ctx.beginPath();
+  const sec=4, off=reduce?0:(ts/1000);
+  for(let i=0;i<=W;i+=2){ const t=off+i/W*sec; const y=H/2 - sig(t)*H*0.17; i?ctx.lineTo(i,y):ctx.moveTo(i,y); }
+  ctx.stroke();
+  if(!reduce) requestAnimationFrame(drawEEG);
+}
+function updBands(){ const a=amps(); const v=[a.d,a.th,a.al,a.be]; const m=1.3; $$("#bands div").forEach((d,i)=>d.style.height=(v[i]**2/(m*m)*100)+"%"); const r=(a.th**2)/(a.al**2); $("#ratioOut").textContent="θ/α = "+r.toFixed(2); $("#slowOut").textContent=Math.round(slow*100); }
+$("#slow").oninput=e=>{slow=e.target.value/100; updBands(); if(reduce) drawEEG(0);};
+updBands(); requestAnimationFrame(drawEEG);
+
+/* ---------- states ---------- */
+const S={
+  vs:"<h4 style='color:var(--vs)'>VS/UWS</h4><p style='margin-top:6px'>The person has sleep–wake cycles and may open their eyes, but shows no reproducible purposeful response. In this project: <b>26 patients</b>. Careful re-examination finds that a substantial share of patients labelled VS/UWS actually show signs of awareness, which is why better tools are needed.</p>",
+  mcs:"<h4 style='color:var(--mcs)'>MCS</h4><p style='margin-top:6px'>The person shows inconsistent but real signs of awareness, such as following a look or a simple command now and then. On average they have a better outlook and more to gain from rehabilitation. In this project: <b>11 patients</b>.</p>",
+  h:"<h4 style='color:var(--healthy)'>Healthy volunteers</h4><p style='margin-top:6px'>63 healthy people (OpenBMI 54 + BCI IV-2a 9) imagined moving their left or right hand. Their data show what a working brain signal looks like and were used to build the command-following test in O4.</p>"
+};
+function setState(k){ $$("#states .state").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===k)); $("#stateInfo").innerHTML=S[k]; }
+$$("#states .state").forEach(b=>b.onclick=()=>setState(b.dataset.s)); setState("vs");
+
+/* ---------- O1 pipeline ---------- */
+const ST=[
+ ["S01","Setup","Pinned software (Python 3.12, MNE 1.13.2) and the analysis-plan fingerprint verified.","PASS"],
+ ["S02","Download","169 files, 68.4 GB. Every file checked against its published checksum (OpenBMI 108/108, DoC 42/42, BCI IV-2a 18/18).","PASS"],
+ ["S03","Events & labels","21,600 + 5,184 motor-imagery trials recovered; official labels matched 18/18; DoC clinical labels read. Two DoC nights were shorter or longer than 5–7 h, so a person reviewed them.","REVIEW"],
+ ["S04","Channels","21 electrodes shared by the healthy sets; C3/C4 in all three. The DoC reference was confirmed.","PASS"],
+ ["S05","Sampling","Common rate 128 Hz. One patient's C4 was truly 32 Hz, so its 14 Hz+ content is unusable. Resampling error below 1%.","PASS"],
+ ["S06","Filtering","1–30 Hz filter, very flat (0.045 dB ripple), strong mains rejection (−65.6 dB at 50 Hz), zero delay.","PASS"],
+ ["S07","Reference","Average and bipolar references checked; a few frontal electrodes in OpenBMI excluded more than 10% of the time, so a person reviewed them.","REVIEW"],
+ ["S08","Artefacts","Rejected about 3–4% of motor-imagery trials and 1.9% of DoC windows. Agreement with an expert was low (κ = 0.14); reviewed by a person.","REVIEW"],
+ ["S09","Epochs","Trials cut around each cue; DoC nights cut into 30-second windows that tile the recording.","PASS"],
+ ["S10","Features","Band powers computed; relative powers sum to 1; the 32 Hz channel's high-frequency features masked.","PASS"],
+ ["S11","Harmonised sets","8 harmonised tables with data dictionary and checksums, one row per person.","PASS"],
+ ["S12","Reliability","Healthy between-day ICC up to 0.90; DoC night-half ICC 0.90–0.93; left/right-hand pattern present in both healthy sets.","PASS"],
+ ["S13","Cross-dataset","Gap between healthy datasets shrank from |δ| 0.55 to 0.15. No MCS–VS/UWS difference survived correction.","PASS"],
+ ["S14","Sensitivity","Results stable under other reasonable choices (ICC ≥ 0.95 for most); the primary analysis was reproduced exactly.","PASS"],
+ ["S15","Integration","All counts consistent across stages; plan fingerprint unchanged; no failures.","PASS"],
+ ["S16","Publication","16 figures and tables, all captioned, ready for the paper.","PASS"]
+];
+const pipe=$("#pipe");
+ST.forEach((s,i)=>{ const b=document.createElement("button"); b.className="stg"; b.setAttribute("aria-pressed",i===0); b.innerHTML=`<span class="sn">${s[0]}</span><span class="sl">${s[1]}</span><span class="st ${s[3]==="REVIEW"?"rev":""}"></span>`; b.onclick=()=>showStage(i); pipe.appendChild(b); });
+function showStage(i){ $$("#pipe .stg").forEach((b,j)=>b.setAttribute("aria-pressed",i===j)); const s=ST[i]; $("#stgDetail").innerHTML=`<div class="eyebrow">${s[0]} · ${s[3]==="REVIEW"?"passed after review":"passed"}</div><h4 style="margin-top:4px">${s[1]}</h4><p style="margin-top:6px">${s[2]}</p>`; }
+showStage(0);
+
+/* harmonisation chart */
+function drawHarm(after){
+  const svg=$("#harmSvg"); svg.innerHTML=""; const x0=150, x1=400, sc=v=>x0+(x1-x0)*v/0.6;
+  [0,0.2,0.4,0.6].forEach(v=>{ el("line",{x1:sc(v),x2:sc(v),y1:20,y2:120,class:"ax"},svg); el("text",{x:sc(v),y:138,"text-anchor":"middle",class:"lbl"},svg).textContent=v.toFixed(1); });
+  const rows=[["Before",0.55,"--muted"],["After",0.15,"--trace"]];
+  rows.forEach((r,i)=>{ const y=38+i*46; const act=(i===1)===after; el("text",{x:0,y:y+15,"font-size":13,"font-weight":act?700:400},svg).textContent=r[0]+" harmonisation";
+    const rc=el("rect",{x:x0,y:y,height:24,rx:4,width:0,fill:css(r[2]),opacity:act?1:.35},svg);
+    requestAnimationFrame(()=>{ rc.style.transition=reduce?"":"width .6s"; rc.setAttribute("width",sc(r[1])-x0); });
+    el("text",{x:sc(r[1])+6,y:y+17,"font-size":13,"font-family":"JetBrains Mono, monospace"},svg).textContent=r[1].toFixed(2); });
+  el("text",{x:x0,y:12,class:"lbl"},svg).textContent="median |Cliff's δ| between the two healthy datasets";
+}
+$("#hBefore").onclick=()=>{ $("#hBefore").setAttribute("aria-pressed",true); $("#hAfter").setAttribute("aria-pressed",false); drawHarm(false); };
+$("#hAfter").onclick=()=>{ $("#hAfter").setAttribute("aria-pressed",true); $("#hBefore").setAttribute("aria-pressed",false); drawHarm(true); };
+drawHarm(true);
+
+/* ---------- O2 funnel ---------- */
+const F=[["Features computed",58,"--line"],["Assessed",52,"--muted"],["Passed on to O3",12,"--trace"],["Tier 1 (strict)",2,"--mcs"],["Tier 2",10,"--vs"],["Not supported",40,"--grid"]];
+$("#funnel").innerHTML=F.map(f=>`<div class="frow"><span>${f[0]}</span><div><div class="fbar" style="width:${f[1]/58*100}%;background:var(${f[2]});${f[2]==="--grid"?"border:1px solid var(--line)":""}"></div></div><span class="c">${f[1]}</span></div>`).join("");
+
+/* Cliff's delta explainer */
+function ninv(p){ // Acklam approximation
+  const a=[-39.6968302866538,220.946098424521,-275.928510446969,138.357751867269,-30.6647980661472,2.50662827745924],b=[-54.4760987982241,161.585836858041,-155.698979859887,66.8013118877197,-13.2806815528857],c=[-0.00778489400243029,-0.322396458041136,-2.40075827716184,-2.54973253934373,4.37466414146497,2.93816398269878],d=[0.00778469570904146,0.32246712907004,2.445134137143,3.75440866190742];
+  const q=Math.min(Math.max(p,1e-6),1-1e-6); let r,x;
+  if(q<0.02425){ r=Math.sqrt(-2*Math.log(q)); return (((((c[0]*r+c[1])*r+c[2])*r+c[3])*r+c[4])*r+c[5])/((((d[0]*r+d[1])*r+d[2])*r+d[3])*r+1); }
+  if(q>1-0.02425){ r=Math.sqrt(-2*Math.log(1-q)); return -(((((c[0]*r+c[1])*r+c[2])*r+c[3])*r+c[4])*r+c[5])/((((d[0]*r+d[1])*r+d[2])*r+d[3])*r+1); }
+  r=q-0.5; x=r*r; return (((((a[0]*x+a[1])*x+a[2])*x+a[3])*x+a[4])*x+a[5])*r/(((((b[0]*x+b[1])*x+b[2])*x+b[3])*x+b[4])*x+1);
+}
+function drawDist(dv){
+  const svg=$("#distSvg"); svg.innerHTML=""; const shift=Math.SQRT2*ninv((dv+1)/2);
+  const X=v=>210+v*52, Y=v=>140-v*300;
+  el("line",{x1:10,x2:410,y1:140,y2:140,class:"ax"},svg);
+  const path=(mu,col)=>{ let d=""; for(let v=-4;v<=4.01;v+=0.05){ const y=Math.exp(-((v-mu)**2)/2)/Math.sqrt(2*Math.PI); d+=(d?"L":"M")+X(v).toFixed(1)+","+Y(y).toFixed(1);} el("path",{d:d+"Z",fill:css(col),"fill-opacity":.22,stroke:css(col),"stroke-width":2},svg); el("line",{x1:X(mu),x2:X(mu),y1:20,y2:140,stroke:css(col),"stroke-dasharray":"4 3"},svg); };
+  path(-shift/2,"--vs"); path(shift/2,"--mcs");
+  el("text",{x:410,y:160,"text-anchor":"end",class:"lbl"},svg).textContent="feature value →";
+  const pHigher=((dv+1)/2*100).toFixed(0);
+  $("#dOut").textContent="δ = "+(dv>=0?"+":"")+dv.toFixed(2);
+  const size=Math.abs(dv)<0.147?"negligible":Math.abs(dv)<0.33?"small":Math.abs(dv)<0.474?"medium":"large";
+  $("#dText").innerHTML=`Pick one MCS and one VS/UWS patient at random: the MCS value is higher about <b>${pHigher}%</b> of the time (ignoring ties). This is a <b>${size}</b> effect.`;
+}
+const dS=$("#dSlider");
+dS.oninput=()=>{ $$("#featSeg button").forEach(b=>b.setAttribute("aria-pressed",false)); drawDist(dS.value/100); };
+$$("#featSeg button").forEach(b=>b.onclick=()=>{ $$("#featSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b)); dS.value=Math.round(b.dataset.d*100); drawDist(+b.dataset.d); });
+drawDist(0.65);
+
+/* forest plot */
+function drawForest(){
+  const svg=$("#forestSvg"); svg.innerHTML=""; const x0=150,x1=405, sc=v=>x0+(x1-x0)*(v+1)/2;
+  [-1,-0.5,0,0.5,1].forEach(v=>{ el("line",{x1:sc(v),x2:sc(v),y1:12,y2:160,class:"ax","stroke-dasharray":v===0?"":"2 3"},svg); el("text",{x:sc(v),y:178,"text-anchor":"middle",class:"lbl"},svg).textContent=(v>0?"+":"")+v; });
+  el("rect",{x:sc(-0.33),y:12,width:sc(0.33)-sc(-0.33),height:148,fill:css("--grid"),opacity:.6},svg);
+  el("text",{x:sc(0),y:196,"text-anchor":"middle",class:"lbl"},svg).textContent="← higher in VS/UWS   ·   higher in MCS →";
+  const R=[["θ/α ratio",0.65,0.36,0.88,"q = 0.004","--mcs"],["δ/α ratio",0.45,0.08,0.76,"q = 0.044","--mcs"],["θ/α (sensitivity)",0.60,null,null,"+0.56 to +0.65","--muted"],["alpha wPLI",-0.08,null,null,"q = 0.727","--vs"]];
+  R.forEach((r,i)=>{ const y=34+i*36; el("text",{x:0,y:y+4,"font-size":13},svg).textContent=r[0];
+    if(r[2]!==null) el("line",{x1:sc(r[2]),x2:sc(r[3]),y1:y,y2:y,stroke:css(r[5]),"stroke-width":3,"stroke-linecap":"round"},svg);
+    if(r[0].includes("sensitivity")) el("line",{x1:sc(0.56),x2:sc(0.65),y1:y,y2:y,stroke:css(r[5]),"stroke-width":6,"stroke-linecap":"round"},svg);
+    el("circle",{cx:sc(r[1]),cy:y,r:6,fill:css(r[5])},svg);
+    el("text",{x:0,y:y+18,class:"lbl","font-size":11},svg).textContent=r[4]; });
+}
+drawForest();
+
+/* ---------- O3 AUC ---------- */
+const A=[["Relative alpha (1 feature)",0.668,0.462,0.846,"--trace"],["EEGNet (deep)",0.671,null,null,"--muted"],["Primary LR (FS1)",0.552,0.360,0.748,"--muted"],["MLP (neural net)",0.542,null,null,"--muted"]];
+function drawAUC(){
+  const svg=$("#aucSvg"); svg.innerHTML=""; const showCI=$("#ciTog").checked; const x0=170,x1=430, sc=v=>x0+(x1-x0)*(v-0.3)/0.7;
+  [0.3,0.5,0.7,0.9,1.0].forEach(v=>{ el("line",{x1:sc(v),x2:sc(v),y1:10,y2:180,class:"ax"},svg); el("text",{x:sc(v),y:198,"text-anchor":"middle",class:"lbl"},svg).textContent=v.toFixed(1); });
+  el("line",{x1:sc(0.5),x2:sc(0.5),y1:10,y2:180,stroke:css("--bad"),"stroke-width":2,"stroke-dasharray":"5 4"},svg);
+  el("text",{x:sc(0.5)+4,y:20,"font-size":11,fill:css("--bad")},svg).textContent="chance";
+  el("text",{x:x1,y:216,"text-anchor":"end",class:"lbl"},svg).textContent="AUC";
+  A.forEach((a,i)=>{ const y=34+i*40; el("text",{x:0,y:y+5,"font-size":13,"font-weight":i===0?700:400},svg).textContent=a[0];
+    el("rect",{x:sc(0.3),y:y-9,width:sc(a[1])-sc(0.3),height:18,rx:3,fill:css(a[4]),opacity:i===0?.9:.45},svg);
+    if(showCI && a[2]!==null){ el("line",{x1:sc(a[2]),x2:sc(a[3]),y1:y,y2:y,stroke:css("--ink"),"stroke-width":1.5},svg); [a[2],a[3]].forEach(v=>el("line",{x1:sc(v),x2:sc(v),y1:y-6,y2:y+6,stroke:css("--ink"),"stroke-width":1.5},svg)); }
+    el("text",{x:sc(a[1])+(showCI&&a[3]?(sc(a[3])-sc(a[1])+6):6),y:y+4,"font-size":12,"font-family":"JetBrains Mono, monospace"},svg).textContent=a[1].toFixed(3); });
+}
+$("#ciTog").onchange=drawAUC; drawAUC();
+
+/* sample size canvas */
+const ss=$("#ssCanvas");
+function drawSS(){
+  const w=ss.parentElement.clientWidth-48>0?ss.getBoundingClientRect().width:400; const cols=Math.max(20,Math.floor(w/9)); const rows=Math.ceil(1106/cols); const cell=w/cols;
+  ss.width=w*devicePixelRatio; ss.height=rows*cell*devicePixelRatio; ss.style.height=(rows*cell)+"px";
+  const c=ss.getContext("2d"); c.scale(devicePixelRatio,devicePixelRatio);
+  for(let i=0;i<1106;i++){ const x=(i%cols)*cell, y=Math.floor(i/cols)*cell;
+    c.fillStyle= i<37?css("--trace"): i<530?css("--line"):css("--grid"); c.fillRect(x+1,y+1,cell-2,cell-2); }
+}
+drawSS();
+
+/* ---------- O4 tabs ---------- */
+$$("#mTabs button").forEach(b=>b.onclick=()=>{ $$("#mTabs button").forEach(x=>x.setAttribute("aria-selected",x===b)); $$("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==b.dataset.m); });
+
+/* M1 MDC */
+const MDC=0.0251;
+function updMDC(){
+  const a=parseFloat($("#ra1").value), b=parseFloat($("#ra2").value); const v=$("#mdcVerdict"), svg=$("#mdcSvg"); svg.innerHTML="";
+  if(isNaN(a)||isNaN(b)){ v.className="verdict no"; v.textContent="Enter two numbers between 0 and 1."; return; }
+  const d=b-a, k=Math.abs(d)/MDC; const lim=Math.max(0.08,Math.abs(d)*1.2); const sc=x=>210+x/lim*190;
+  el("rect",{x:sc(-MDC),y:20,width:sc(MDC)-sc(-MDC),height:36,fill:css("--grid"),stroke:css("--line")},svg);
+  el("text",{x:210,y:14,"text-anchor":"middle",class:"lbl"},svg).textContent="noise zone (±MDC₉₅ = 0.0251)";
+  el("line",{x1:sc(-lim),x2:sc(lim),y1:56,y2:56,class:"ax"},svg);
+  el("line",{x1:210,x2:sc(d),y1:38,y2:38,stroke:css(k>=1?"--good":"--muted"),"stroke-width":4,"stroke-linecap":"round"},svg);
+  el("circle",{cx:sc(d),cy:38,r:7,fill:css(k>=1?"--good":"--muted")},svg);
+  el("text",{x:sc(d),y:78,"text-anchor":"middle","font-size":12,"font-family":"JetBrains Mono, monospace"},svg).textContent="change "+(d>=0?"+":"")+d.toFixed(4);
+  if(k>=1){ v.className="verdict ok"; v.textContent=`Change of ${(d>=0?"+":"")+d.toFixed(4)} is ${k.toFixed(1)}× the MDC: larger than measurement noise. It is a detectable change in the EEG index, not a diagnosis.`; }
+  else { v.className="verdict no"; v.textContent=`Change of ${(d>=0?"+":"")+d.toFixed(4)} is only ${k.toFixed(1)}× the MDC: it could be measurement noise. No detectable change.`; }
+}
+["#ra1","#ra2"].forEach(s=>$(s).oninput=updMDC); updMDC();
+
+/* M2 waffle */
+const W2={ob:[54,29,"hit","29 of 54 healthy people (53.7%) showed a significant response. The test misses about half, so a negative result says little."],
+          bci:[9,7,"hit","7 of 9 healthy people showed a significant response."],
+          doc:[37,2,"fa","False alarms in 2 of 37 DoC nights (5.4%, 95% CI 1.5–17.7%) with random fake commands. Within the 10% stop rule, just above the 5% target."]};
+function setW(k){ $$("#m2Seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k)); const [n,h,cls,txt]=W2[k]; const hits=new Set(); const stp=n/h; for(let j=0;j<h;j++) hits.add(Math.floor(j*stp+stp/2)); $("#waffle").innerHTML=Array.from({length:n},(_,i)=>`<span class="${hits.has(i)?cls:""}" style="${reduce?"":`animation:pop .35s ${i*30}ms both`}"></span>`).join(""); const t=$("#m2Text"); t.textContent=txt; t.className="verdict "+(k==="doc"?"no":"ok"); }
+$$("#m2Seg button").forEach(b=>b.onclick=()=>setW(b.dataset.k)); setW("ob");
+
+/* M3 report */
+const FORBID=[/\bdiagnos/i,/\bis (now )?(conscious|aware|unconscious|vegetative)\b/i,/\b(has|is in) (mcs|vs|uws)\b/i,/\bprognosis\b/i,/\bwill recover\b/i,/\bbrain[- ]dead\b/i];
+function updReport(){
+  const m1={up:"The relative-alpha index increased by more than the minimal detectable change (MDC95 = 0.0251) between the two recordings.",same:"The change in the relative-alpha index between the two recordings is within the minimal detectable change (MDC95 = 0.0251) and may reflect measurement error.",down:"The relative-alpha index decreased by more than the minimal detectable change (MDC95 = 0.0251) between the two recordings."}[$("#r1").value];
+  const m2={pos:"The motor-imagery test showed a statistically significant left/right difference in this session.",neg:"The motor-imagery test did not show a significant response. With two motor channels, about half of healthy people are also not detected, so this result does not indicate absence of awareness."}[$("#r2").value];
+  const extra=$("#r3").value.trim();
+  const txt=`EEG ASSESSMENT-SUPPORT REPORT (example)\n\nM1 Monitoring\n${m1}\n\nM2 Command following\n${m2}\n${extra?"\nClinician note\n"+extra+"\n":""}\nLimits (always printed)\nThis report does not state a diagnosis or level of consciousness. False-alarm rate in DoC recordings: 5.4%. Findings must be interpreted with repeated CRS-R assessment.`;
+  $("#report").textContent=txt;
+  const hits=FORBID.filter(r=>r.test(extra)); const a=$("#audit");
+  if(hits.length){ a.className="verdict"; a.style.borderColor=css("--bad"); a.style.color=css("--bad"); a.textContent="Audit FAILED: the added sentence makes a diagnostic claim. The real framework blocks this report."; }
+  else { a.className="verdict ok"; a.style.borderColor=""; a.style.color=""; a.textContent="Audit passed: no forbidden diagnostic claims."; }
+}
+["#r1","#r2","#r3"].forEach(s=>$(s).addEventListener("input",updReport)); updReport();
+
+/* ---------- timeline ---------- */
+const TL=[
+ ["2026-09-25","o1","O1 analysis plan frozen",false],
+ ["2026-09-28","o2","O2 protocol frozen; human approval gates for each step",false],
+ ["2026-09-29","o2","O2 complete: theta/alpha higher in MCS; sleep staging invalid in DoC",true],
+ ["2026-10-05","o3","O3 protocol frozen and O3 complete: no reliable MCS vs VS/UWS classifier",true],
+ ["2026-10-16","o3","O3 revised after an independent pre-submission review",false],
+ ["2026-10-20","o4","O4 protocol frozen; framework built and verified (clean-clone re-run identical)",true],
+ ["2026-10-26","pub","O1 conference paper submitted (ACCT 2027)",true],
+ ["2026-10-26","o4","External-validation (Bath) plans frozen before any data access",false],
+ ["2026-10-27","thesis","Full thesis draft (9 chapters); duplicate patient P40 = P42 discovered",true],
+ ["2026-11-09","thesis","O1–O4 all re-run with 37 patients; O3 and O4 results approved",true],
+ ["2026-11-17","pub","O2 submitted to Journal of Neurology; O3 submitted to CMPB",true],
+ ["2026-11-17","pub","O1 conference paper corrected to 37 patients",false],
+ ["2026-11-26","thesis","Pre-synopsis drafted",true]
+];
+const fmt=d=>new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+function drawTL(f){ $$("#tlFilter button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===f)); $("#tl").innerHTML=TL.filter(t=>f==="all"||t[1]===f).map(t=>`<div class="tli ${t[3]?"key":""}"><span class="d">${fmt(t[0])} · ${t[1].toUpperCase()}</span><span>${t[2]}</span></div>`).join(""); }
+$$("#tlFilter button").forEach(b=>b.onclick=()=>drawTL(b.dataset.f)); drawTL("all");
+
+/* ---------- quiz ---------- */
+const Q=[
+ ["Which pair of electrodes is shared by all three datasets?",["Fz–Pz","C3–C4","O1–O2"],1,"C3–C4 sits over the motor areas and is the only derivation in every recording."],
+ ["Which feature was clearly higher in MCS than VS/UWS?",["Alpha connectivity (wPLI)","Theta/alpha ratio","Sample entropy"],1,"θ/α at C3–C4: δ = +0.65, q = 0.004. Connectivity showed no effect."],
+ ["The main ML model had AUC 0.552. What does that mean?",["Excellent accuracy","About the same as chance","Perfect separation"],1,"0.5 is a coin toss; the permutation test gave p = 0.247."],
+ ["Why can't the models do better?",["Too few patients (37 vs 530+ needed)","The code had bugs","EEG has no information"],0,"The formal sample-size calculation needs 530–1106 patients."],
+ ["What is the most important safety number for the command-following test?",["Its accuracy in healthy people","Its false-alarm rate in patients who cannot respond","How fast it runs"],1,"2 of 37 DoC nights (5.4%) gave false alarms, under the 10% stop rule."]
+];
+$("#quiz").innerHTML=Q.map((q,i)=>`<div class="qq" data-i="${i}"><b>${i+1}. ${q[0]}</b><div class="opts">${q[1].map((o,j)=>`<button data-j="${j}">${o}</button>`).join("")}</div><div class="fb" aria-live="polite"></div></div>`).join("");
+$$("#quiz .qq").forEach(div=>{ const q=Q[div.dataset.i]; div.querySelectorAll("button").forEach(b=>b.onclick=()=>{ div.querySelectorAll("button").forEach(x=>x.classList.remove("right","wrong")); const ok=+b.dataset.j===q[2]; b.classList.add(ok?"right":"wrong"); if(!ok) div.querySelectorAll("button")[q[2]].classList.add("right"); div.querySelector(".fb").textContent=(ok?"Correct. ":"Not quite. ")+q[3]; }); });
+
+/* ================= ANIMATED EXPLAINERS ================= */
+const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+const lerp=(a,b,p)=>a+(b-a)*p;
+const PI2=Math.PI*2;
+const sleep=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
+
+function Stepper(root, steps, draw){
+  const cv=root.querySelector("canvas"), cap=root.querySelector(".cap"), dots=root.querySelector(".dots");
+  let s=0,p=1,raf=0,timer=0;
+  const playBtn=root.querySelector('[data-a="play"]');
+  dots.innerHTML=steps.map((st,i)=>`<button data-i="${i}">${i+1}. ${st[0]}</button>`).join("");
+  function render(){
+    const r=cv.getBoundingClientRect(); if(!r.width) return;
+    cv.width=r.width*devicePixelRatio; cv.height=r.height*devicePixelRatio;
+    const c=cv.getContext("2d"); c.scale(devicePixelRatio,devicePixelRatio);
+    draw(c,r.width,r.height,s,p);
+    cap.innerHTML=`<b>Step ${s+1} of ${steps.length} · ${steps[s][0]}.</b> ${steps[s][1]}`;
+    dots.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-current",i===s));
+  }
+  function go(i){ s=Math.max(0,Math.min(steps.length-1,i)); cancelAnimationFrame(raf);
+    if(reduce){p=1;render();return;}
+    const t0=performance.now(); const f=now=>{ const q=Math.min(1,(now-t0)/1200); p=ease(q); render(); if(q<1) raf=requestAnimationFrame(f); }; raf=requestAnimationFrame(f); }
+  function stop(){ clearInterval(timer); timer=0; playBtn.textContent="▶ Play"; }
+  function play(){ if(timer){stop();return;} if(s===steps.length-1) go(0); else go(s+1); playBtn.textContent="❚❚ Pause";
+    timer=setInterval(()=>{ if(s>=steps.length-1){stop();return;} go(s+1); },3200); }
+  root.querySelector('[data-a="prev"]').onclick=()=>{stop();go(s-1)};
+  root.querySelector('[data-a="next"]').onclick=()=>{stop();go(s+1)};
+  playBtn.onclick=play;
+  dots.querySelectorAll("button").forEach(b=>b.onclick=()=>{stop();go(+b.dataset.i)});
+  addEventListener("resize",render);
+  render();
+  return {render, go:()=>go(s)};
+}
+
+/* ---- O1 cleaning ---- */
+const CLEAN=[
+ ["Raw recording","Two electrodes over the motor areas (C3 left, C4 right) as they arrive: slow drift, 50 Hz hum from the hospital mains power, and a movement artefact. Each dataset arrives at a different speed: 128, 250 or 1000 samples per second."],
+ ["Check and resample","Every file is first checked against its published fingerprint (checksum), so we know nothing is corrupted. Then all signals are brought to one speed: 128 samples per second."],
+ ["Filter 1–30 Hz","A filter keeps only the brain rhythms between 1 and 30 Hz. The slow drift and the 50 Hz hum disappear, and the timing of the signal is not shifted."],
+ ["Bipolar C3−C4","C4 is subtracted from C3. Anything common to both electrodes, such as the reference, cancels out. C3−C4 exists in every dataset, so it is the common ground for all comparisons."],
+ ["Reject artefacts","Stretches with large non-brain signals (movement, loose electrode) are marked and left out. In the DoC nights only 1.9% of windows were removed."],
+ ["Cut into windows","The night is cut into 30-second windows (shortened here). Bad windows are dropped; the clean ones are kept, and each patient needs enough of them."],
+ ["Turn into numbers","Each clean window becomes numbers, such as how much power is in each rhythm. These numbers are the features studied in Objective 2."]
+];
+const brain=(t,ch)=> ch===0
+  ? 1.0*Math.sin(PI2*10*t)+0.45*Math.sin(PI2*6*t+0.4)+0.55*Math.sin(PI2*2*t+0.5)+0.2*Math.sin(PI2*18*t+1)
+  : 0.35*Math.sin(PI2*10*t+2.2)+0.30*Math.sin(PI2*6*t+1.9)+0.55*Math.sin(PI2*2*t+0.5)+0.15*Math.sin(PI2*21*t);
+const drift=(t,ch)=>1.6*Math.sin(PI2*0.13*t+ch*1.3)+0.8*Math.sin(PI2*0.31*t+ch);
+const mains=t=>0.42*Math.sin(PI2*50*t);
+const spike=t=>4.2*Math.exp(-(((t-5.45)/0.12)**2));
+function drawClean(c,W,H,s,p){
+  const ink=css("--ink"),mut=css("--muted"),tr=css("--trace"),bad=css("--bad"),grid=css("--grid"),c3c=css("--mcs"),c4c=css("--vs");
+  const T=8, at=k=>s>k?1:s===k?p:0;
+  const filt=at(2), merge=at(3), rej=at(4), win=at(5), feat=at(6);
+  const L=56, R=W-12, traceH=lerp(H,H*0.56,feat);
+  const X=t=>L+(R-L)*t/T;
+  c.font="12px "+getComputedStyle(document.body).fontFamily;
+  c.strokeStyle=grid; c.lineWidth=1;
+  for(let t=0;t<=T;t++){c.beginPath();c.moveTo(X(t),8);c.lineTo(X(t),traceH-18);c.stroke();}
+  const amp=traceH*0.085;
+  const raw=(t,ch)=>brain(t,ch)+(1-filt)*(drift(t,ch)+mains(t))+(ch===0?spike(t):0);
+  const y3=lerp(traceH*0.28,traceH*0.48,merge), y4=lerp(traceH*0.70,traceH*0.48,merge);
+  const step=s>=1?(1/128):(1/1000);
+  const line=(fn,y0,col,a,width,from=0,to=T)=>{ c.globalAlpha=a; c.strokeStyle=col; c.lineWidth=width; c.beginPath(); let first=true;
+    for(let t=from;t<=to;t+=step){ const yy=y0-fn(t)*amp; first?c.moveTo(X(t),yy):c.lineTo(X(t),yy); first=false;} c.stroke(); c.globalAlpha=1; };
+  // channels
+  line(t=>raw(t,0),y3,c3c,(1-merge*0.85)*(1-feat*0.6),1.3);
+  line(t=>raw(t,1),y4,c4c,(1-merge*0.85)*(1-feat*0.6),1.3);
+  c.fillStyle=mut; c.globalAlpha=1-merge;
+  c.fillText("C3",8,y3+4); c.fillText("C4",8,y4+4); c.globalAlpha=1;
+  // diff
+  if(merge>0){ const d=t=>raw(t,0)-raw(t,1);
+    const gAlpha=merge*(1-feat*0.5);
+    if(rej>0){ line(d,y3,tr,gAlpha,2,0,5.0); line(d,y3,tr,gAlpha,2,6.0,T); line(d,y3,lerp(0,1,1)?mut:tr,gAlpha*(1-rej*0.8),2,5.0,6.0); }
+    else line(d,y3,tr,gAlpha,2);
+    c.fillStyle=tr; c.globalAlpha=merge; c.fillText("C3−C4",6,y3+4); c.globalAlpha=1; }
+  // noise annotations
+  if(filt<1 && s<3){ c.globalAlpha=1-filt; c.fillStyle=bad; c.fillText("↙ slow drift",X(0.6),traceH*0.12); c.fillText("50 Hz hum (fuzz) ↘",X(2.3),traceH*0.92); c.globalAlpha=1; }
+  if(rej<1 && s>=0){ c.globalAlpha=(1-rej)*(s<4?1:1); c.fillStyle=bad; c.fillText("movement artefact",X(5.0),traceH*0.08); c.globalAlpha=1; }
+  // rejection box
+  if(rej>0){ c.globalAlpha=0.14*rej; c.fillStyle=bad; c.fillRect(X(5.0),10,X(6.0)-X(5.0),traceH-30); c.globalAlpha=rej*(1-feat*0.5); c.strokeStyle=bad; c.lineWidth=1.5; c.setLineDash([5,4]); c.strokeRect(X(5.0),10,X(6.0)-X(5.0),traceH-30); c.setLineDash([]); c.fillStyle=bad; c.fillText("rejected",X(5.05),traceH-24); c.globalAlpha=1; }
+  // sampling counter
+  if(s<=1){ const rate=Math.round(lerp(1000,128,at(1))); c.fillStyle=ink; c.font="600 13px "+getComputedStyle(document.body).fontFamily; c.textAlign="right"; c.fillText(rate+" samples / s",R,traceH-4); c.textAlign="left";
+    if(s===1){ c.globalAlpha=p; c.fillStyle=css("--good"); c.fillText("✓ checksum OK",L,traceH-4); c.globalAlpha=1; } }
+  // windows
+  if(win>0){ const sweep=win*T; c.strokeStyle=ink; c.lineWidth=1.5;
+    [2,4,6].forEach(t=>{ if(t<=sweep){ c.beginPath(); c.moveTo(X(t),6); c.lineTo(X(t),traceH-18); c.stroke(); } });
+    c.font="600 12px "+getComputedStyle(document.body).fontFamily;
+    [0,1,2,3].forEach(i=>{ if(i*2+1<=sweep+0.5){ const ok=i!==2; c.fillStyle=ok?css("--good"):bad; c.fillText(`window ${i+1} ${ok?"✓":"✗"}`,X(i*2+0.35),traceH-4);} }); }
+  // features
+  if(feat>0){ const bands=[["δ",0.30],["θ",0.27],["α",0.33],["β",0.10]]; const top=traceH+10, bh=H-top-26, bw=(R-L)/4;
+    c.font="600 13px "+getComputedStyle(document.body).fontFamily;
+    bands.forEach((b,i)=>{ const h=bh*b[1]/0.36*feat; c.fillStyle=tr; c.globalAlpha=0.85; c.fillRect(L+i*bw+bw*0.2,top+bh-h,bw*0.6,h); c.globalAlpha=1; c.fillStyle=ink; c.textAlign="center"; c.fillText(`${b[0]} ${Math.round(b[1]*100*feat)}%`,L+i*bw+bw/2,H-8); c.textAlign="left"; });
+    c.fillStyle=mut; c.fillText("relative power, one clean window",L,top+12); }
+}
+const cleanS=Stepper($("#cleanAnim"),CLEAN,drawClean);
+
+/* ---- O2 decomposition ---- */
+let decG="mcs";
+const DECAMP={mcs:[0.85,0.80,0.48,0.22],vs:[0.85,0.50,0.80,0.22]};
+const DECF=[2,6,10,20], DECN=["δ delta 1–4 Hz","θ theta 4–8 Hz","α alpha 8–13 Hz","β beta 13–30 Hz"];
+const DEC=[
+ ["One EEG signal","A few seconds of C3−C4 from one clean window. It looks like one wiggly line, but it is a mix of several rhythms at once."],
+ ["Split into rhythms","Filters separate the mix into its rhythms: slow delta, theta, alpha and faster beta. Adding them back together gives the original signal."],
+ ["Measure the power","For each rhythm we measure how strong it is (its power), as a share of the total. This is 'relative band power'."],
+ ["Make the ratio","Theta power divided by alpha power gives the θ/α ratio. Switch between MCS-like and VS/UWS-like: in this project θ/α was higher in MCS (Cliff's δ = +0.65)."]
+];
+function drawDec(c,W,H,s,p){
+  const ink=css("--ink"),mut=css("--muted"),tr=css("--trace"),grid=css("--grid");
+  const cols=[css("--muted"),css("--mcs"),css("--vs"),css("--healthy")];
+  const A=DECAMP[decG]; const at=k=>s>k?1:s===k?p:0;
+  const split=at(1), pow=at(2), rat=at(3);
+  const font=getComputedStyle(document.body).fontFamily;
+  const L=10, Rt=lerp(W-10,W*0.58,pow), T=2.5;
+  const X=t=>L+(Rt-L)*t/T, rowH=H/5.6, topY=rowH*0.75;
+  const sum=t=>A.reduce((a,amp,i)=>a+amp*Math.sin(PI2*DECF[i]*t+i),0);
+  const tr0=(fn,y0,col,a,w,amp)=>{ c.globalAlpha=a; c.strokeStyle=col; c.lineWidth=w; c.beginPath(); for(let t=0;t<=T;t+=1/256){ const yy=y0-fn(t)*amp; t?c.lineTo(X(t),yy):c.moveTo(X(t),yy);} c.stroke(); c.globalAlpha=1; };
+  tr0(sum,topY,tr,1,2,rowH*0.22);
+  c.font="12px "+font; c.fillStyle=mut; c.fillText("C3−C4 signal",L,12);
+  if(split>0){ A.forEach((amp,i)=>{ const y=lerp(topY,topY+rowH*(1.15+i*1.05),split);
+      tr0(t=>amp*Math.sin(PI2*DECF[i]*t+i),y,cols[i],split,1.6,rowH*0.3);
+      c.globalAlpha=split; c.fillStyle=cols[i]; c.font="600 12px "+font; c.fillText(DECN[i],L,y-rowH*0.32); c.globalAlpha=1; }); }
+  if(pow>0){ const tot=A.reduce((a,x)=>a+x*x,0); const bx=W*0.62, bmax=W*0.36-10;
+    A.forEach((amp,i)=>{ const y=topY+rowH*(1.15+i*1.05); const rp=amp*amp/tot; const w=bmax*rp/0.55*pow;
+      const hl=rat>0&&(i===1||i===2); c.globalAlpha=rat>0&&!hl?lerp(1,.3,rat):1;
+      c.fillStyle=cols[i]; c.fillRect(bx,y-11,w,22); c.fillStyle=ink; c.font="600 12px "+font; c.fillText(Math.round(rp*100*pow)+"%",bx+w+6,y+4); c.globalAlpha=1; });
+    c.fillStyle=mut; c.font="12px "+font; c.fillText("relative power",bx,topY+rowH*0.55); }
+  if(rat>0){ const tot=A.reduce((a,x)=>a+x*x,0), th=A[1]*A[1]/tot, al=A[2]*A[2]/tot, r=th/al;
+    c.globalAlpha=rat; c.fillStyle=decG==="mcs"?css("--mcs"):css("--vs"); c.font="800 "+Math.round(Math.min(34,W/16))+"px "+getComputedStyle(document.querySelector("h2")).fontFamily;
+    c.fillText(`θ/α = ${(1+(r-1)*rat).toFixed(2)}`,W*0.62,topY+4); c.globalAlpha=1; }
+}
+const decS=Stepper($("#decAnim"),DEC,drawDec);
+$$("#decSeg button").forEach(b=>b.onclick=()=>{ decG=b.dataset.g; $$("#decSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b)); decS.go(); });
+
+/* ---- O3 cross-validation + permutation ---- */
+const cvSvg=$("#cvSvg"), permSvg=$("#permSvg");
+const P=Array.from({length:37},(_,i)=>({cls:i<11?"mcs":"vs",fold:0}));
+el("text",{x:20,y:24,"font-size":14,"font-weight":700},cvSvg).textContent="Training: the model learns here";
+el("text",{x:430,y:24,"font-size":14,"font-weight":700},cvSvg).textContent="Test: never seen";
+el("rect",{x:10,y:34,width:390,height:230,rx:10,fill:"none",style:"stroke:var(--line)"},cvSvg);
+el("rect",{x:420,y:34,width:170,height:230,rx:10,fill:"none",style:"stroke:var(--trace)","stroke-dasharray":"6 4"},cvSvg);
+const cvCounter=el("text",{x:20,y:290,"font-size":13,"font-family":"JetBrains Mono, monospace"},cvSvg);
+P.forEach(pt=>{ pt.el=el("circle",{cx:0,cy:0,r:12},cvSvg); pt.el.style.fill=`var(--${pt.cls})`; });
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function assignFolds(){ let k=Math.floor(Math.random()*5); ["mcs","vs"].forEach(cl=>shuffle(P.filter(p=>p.cls===cl)).forEach(p=>{p.fold=k%5;k++;})); }
+function layout(f){ let tr=0,te=0; P.forEach(pt=>{ let x,y; if(pt.fold===f){ x=448+(te%4)*42; y=64+Math.floor(te/4)*42; te++; } else { x=36+(tr%9)*42; y=64+Math.floor(tr/9)*42; tr++; } pt.el.style.transform=`translate(${x}px,${y}px)`; }); }
+assignFolds(); layout(-1); cvCounter.textContent="37 patients · press Play";
+let cvRun=0;
+const cvCap=$("#cvCap");
+const setCap=h=>cvCap.innerHTML=h;
+$("#cvPlay").onclick=async()=>{ const me=++cvRun;
+  for(let rep=1;rep<=3;rep++){ assignFolds();
+    for(let f=0;f<5;f++){ if(me!==cvRun) return; layout(f);
+      cvCounter.textContent=`repeat ${rep} of 100 · fold ${f+1} of 5`;
+      setCap(rep===1&&f===0?"<b>Fold 1.</b> About one fifth of the patients (keeping the MCS : VS/UWS mix) is held out. The model is built only on the others, then predicts the held-out patients.":
+             rep===1?`<b>Fold ${f+1}.</b> A different group is held out each time. All windows from one patient always stay together, so the model can never "recognise" a patient it trained on.`:
+             `<b>Repeat ${rep}.</b> The patients are re-shuffled into new folds and everything is done again.`);
+      await sleep(rep===1?1700:750); } }
+  if(me!==cvRun) return; layout(-1);
+  for(let r=4;r<=100;r+=4){ if(me!==cvRun) return; cvCounter.textContent=`repeat ${r} of 100`; await sleep(25); }
+  cvCounter.textContent="100 repeats × 5 folds = 500 models per approach";
+  setCap("<b>Done.</b> Every patient was predicted 100 times by models that never saw them. The AUCs on this page are averaged this way, so they are not inflated by lucky splits or leakage.");
+};
+// permutation histogram
+function drawPermAxes(){ permSvg.innerHTML=""; const x0=20,x1=410,sc=v=>x0+(x1-x0)*(v-0.2)/0.6;
+  el("line",{x1:x0,x2:x1,y1:250,y2:250,class:"ax"},permSvg);
+  [0.2,0.35,0.5,0.65,0.8].forEach(v=>{ el("line",{x1:sc(v),x2:sc(v),y1:250,y2:255,class:"ax"},permSvg); el("text",{x:sc(v),y:270,"text-anchor":"middle",class:"lbl"},permSvg).textContent=v.toFixed(2); });
+  el("text",{x:x1,y:290,"text-anchor":"end",class:"lbl"},permSvg).textContent="AUC when labels are shuffled (luck only)";
+  el("text",{x:x0,y:20,"font-size":14,"font-weight":700},permSvg).textContent="What luck alone can do";
+  return sc; }
+let permSc=drawPermAxes();
+const nullAUC=()=>{ let u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random(); return Math.min(0.79,Math.max(0.21,0.5+0.085*Math.sqrt(-2*Math.log(u))*Math.cos(PI2*v))); };
+let permRun=0;
+$("#permPlay").onclick=async()=>{ const me=++permRun; cvRun++; layout(-1); permSc=drawPermAxes();
+  const bins=new Array(24).fill(0), bars=[];
+  for(let i=0;i<24;i++){ const x=permSc(0.2+i*0.025); bars.push(el("rect",{x:x+1,y:250,width:(permSc(0.225)-permSc(0.2))-2,height:0,fill:css("--line")},permSvg)); }
+  let n=0;
+  for(let b=0;b<25;b++){ if(me!==permRun) return;
+    if(b<10){ const cls=shuffle(P.map(p=>p.cls)); P.forEach((p,i)=>p.el.style.fill=`var(--${cls[i]})`); }
+    for(let k=0;k<40;k++){ const a=nullAUC(); bins[Math.min(23,Math.floor((a-0.2)/0.025))]++; n++; }
+    const mx=Math.max(...bins); bars.forEach((r,i)=>{ const h=bins[i]/mx*200; r.setAttribute("y",250-h); r.setAttribute("height",h); });
+    cvCounter.textContent=`labels shuffled ${n} times`;
+    setCap(`<b>Shuffling.</b> MCS and VS/UWS labels are mixed up at random, so there is nothing real to learn. The whole pipeline is run again each time and its AUC goes into the histogram (${n} so far).`);
+    await sleep(110); }
+  P.forEach(p=>p.el.style.fill=`var(--${p.cls})`);
+  const mark=(v,col,lab,yy)=>{ el("line",{x1:permSc(v),x2:permSc(v),y1:40,y2:250,stroke:css(col),"stroke-width":2.5},permSvg); el("text",{x:permSc(v)+5,y:yy,"font-size":12,"font-weight":700,fill:css(col)},permSvg).textContent=lab; };
+  mark(0.552,"--muted","primary model 0.552",44); mark(0.668,"--trace","relative alpha 0.668",62);
+  cvCounter.textContent="1000 shuffles (illustration)";
+  setCap("<b>Result.</b> Luck alone often reaches 0.55, so the primary model (0.552) is not distinguishable from chance (real p = 0.247). Relative alpha (0.668) sits in the tail that luck rarely reaches (real p = 0.030). The histogram here is simulated to show the idea.");
+};
+
+/* ---- scroll reveals, count-ups, growing bars ---- */
+const fmtLike=(orig,v)=>{ const dec=(orig.split(".")[1]||"").length; return v.toFixed(dec); };
+function countUp(node){ const orig=node.textContent; const nums=orig.match(/\d+(?:\.\d+)?/g); if(!nums||reduce) return;
+  const t0=performance.now(); const f=now=>{ const q=ease(Math.min(1,(now-t0)/1300)); let i=0; node.textContent=orig.replace(/\d+(?:\.\d+)?/g,m=>fmtLike(m,parseFloat(m)*q)); if(q<1) requestAnimationFrame(f); else node.textContent=orig; }; requestAnimationFrame(f); }
+const revealEls=$$(".panel, .num, .anim, .state, .jstep").filter(e=>e.getBoundingClientRect().top>innerHeight);
+if(!reduce){ revealEls.forEach(e=>e.classList.add("reveal","pre")); }
+const io2=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; const t=e.target; io2.unobserve(t);
+  t.classList.remove("pre");
+  if(t.classList.contains("num")) countUp(t.querySelector(".v"));
+  t.querySelectorAll(".fbar").forEach((b,i)=>{ const w=b.style.width; b.style.width="0%"; setTimeout(()=>b.style.width=w,80+i*120); });
+}),{rootMargin:"0px 0px -10% 0px"});
+$$(".panel, .num, .anim, .state, .jstep").forEach(e=>io2.observe(e));
+
+/* redraw on theme change */
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{ drawHarm($("#hAfter").getAttribute("aria-pressed")==="true"); drawForest(); drawAUC(); drawSS(); updMDC(); const k=$$("#featSeg button").find(b=>b.getAttribute("aria-pressed")==="true"); drawDist(dS.value/100); cleanS.render(); decS.render(); });
+})();
+</script>
+
+</body>
+</html>
