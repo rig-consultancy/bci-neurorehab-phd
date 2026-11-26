@@ -244,6 +244,14 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
 @media (max-width:700px){.journey .pulse{display:none}}
 @media (prefers-reduced-motion: reduce){.journey .pulse{animation:none;display:none}}
 @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+#cleanAnim canvas{height:300px}
+@media (max-width:560px){
+  .panel{padding:16px}
+  #cleanAnim canvas{height:320px}
+  #decAnim canvas{height:320px}
+  svg.chart:not(#cvSvg):not(#permSvg) text{font-size:16px}
+  svg.chart:not(#cvSvg):not(#permSvg) .lbl{font-size:15px}
+}
 </style>
 
 <div class="bar">
@@ -745,7 +753,8 @@ addEventListener("scroll",()=>tip.hidden=true,{passive:true});
 
 /* ---------- nav highlight ---------- */
 const links=$$("#chan a");
-const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id)); const on=links.find(a=>a.classList.contains("on")); if(on) on.scrollIntoView({block:"nearest",inline:"nearest"}); } }); },{rootMargin:"-45% 0px -50% 0px"});
+const chan=$("#chan");
+const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id)); const on=links.find(a=>a.classList.contains("on")); if(on){ const l=on.offsetLeft-chan.offsetLeft, r=l+on.offsetWidth; if(l<chan.scrollLeft||r>chan.scrollLeft+chan.clientWidth) chan.scrollLeft=l-12; } } }); },{rootMargin:"-45% 0px -50% 0px"});
 $$("section[id]").forEach(s=>io.observe(s));
 
 /* ---------- hero EEG ---------- */
@@ -808,7 +817,7 @@ function drawHarm(after){
   const svg=$("#harmSvg"); svg.innerHTML=""; const x0=150, x1=400, sc=v=>x0+(x1-x0)*v/0.6;
   [0,0.2,0.4,0.6].forEach(v=>{ el("line",{x1:sc(v),x2:sc(v),y1:20,y2:120,class:"ax"},svg); el("text",{x:sc(v),y:138,"text-anchor":"middle",class:"lbl"},svg).textContent=v.toFixed(1); });
   const rows=[["Before",0.55,"--muted"],["After",0.15,"--trace"]];
-  rows.forEach((r,i)=>{ const y=38+i*46; const act=(i===1)===after; el("text",{x:0,y:y+15,"font-size":13,"font-weight":act?700:400},svg).textContent=r[0]+" harmonisation";
+  rows.forEach((r,i)=>{ const y=38+i*46; const act=(i===1)===after; el("text",{x:0,y:y+15,"font-size":13,"font-weight":act?700:400},svg).textContent=r[0];
     const rc=el("rect",{x:x0,y:y,height:24,rx:4,width:0,fill:css(r[2]),opacity:act?1:.35},svg);
     requestAnimationFrame(()=>{ rc.style.transition=reduce?"":"width .6s"; rc.setAttribute("width",sc(r[1])-x0); });
     el("text",{x:sc(r[1])+6,y:y+17,"font-size":13,"font-family":"JetBrains Mono, monospace"},svg).textContent=r[1].toFixed(2); });
@@ -863,7 +872,7 @@ function drawForest(){
 drawForest();
 
 /* ---------- O3 AUC ---------- */
-const A=[["Relative alpha (1 feature)",0.668,0.462,0.846,"--trace"],["EEGNet (deep)",0.671,null,null,"--muted"],["Primary LR (FS1)",0.552,0.360,0.748,"--muted"],["MLP (neural net)",0.542,null,null,"--muted"]];
+const A=[["Relative alpha",0.668,0.462,0.846,"--trace"],["EEGNet",0.671,null,null,"--muted"],["Primary model",0.552,0.360,0.748,"--muted"],["MLP",0.542,null,null,"--muted"]];
 function drawAUC(){
   const svg=$("#aucSvg"); svg.innerHTML=""; const showCI=$("#ciTog").checked; const x0=170,x1=430, sc=v=>x0+(x1-x0)*(v-0.3)/0.7;
   [0.3,0.5,0.7,0.9,1.0].forEach(v=>{ el("line",{x1:sc(v),x2:sc(v),y1:10,y2:180,class:"ax"},svg); el("text",{x:sc(v),y:198,"text-anchor":"middle",class:"lbl"},svg).textContent=v.toFixed(1); });
@@ -1014,14 +1023,16 @@ function drawClean(c,W,H,s,p){
   const ink=css("--ink"),mut=css("--muted"),tr=css("--trace"),bad=css("--bad"),grid=css("--grid"),c3c=css("--mcs"),c4c=css("--vs");
   const T=8, at=k=>s>k?1:s===k?p:0;
   const filt=at(2), merge=at(3), rej=at(4), win=at(5), feat=at(6);
-  const L=56, R=W-12, traceH=lerp(H,H*0.56,feat);
+  const narrow=W<520, L=narrow?40:56, R=W-12, top=30, traceH=lerp(H,H*0.56,feat);
   const X=t=>L+(R-L)*t/T;
   c.font="12px "+getComputedStyle(document.body).fontFamily;
   c.strokeStyle=grid; c.lineWidth=1;
-  for(let t=0;t<=T;t++){c.beginPath();c.moveTo(X(t),8);c.lineTo(X(t),traceH-18);c.stroke();}
-  const amp=traceH*0.085;
-  const raw=(t,ch)=>brain(t,ch)+(1-filt)*(drift(t,ch)+mains(t))+(ch===0?spike(t):0);
-  const y3=lerp(traceH*0.28,traceH*0.48,merge), y4=lerp(traceH*0.70,traceH*0.48,merge);
+  for(let t=0;t<=T;t++){c.beginPath();c.moveTo(X(t),top);c.lineTo(X(t),traceH-22);c.stroke();}
+  const band=(traceH-22-top);
+  const amp=lerp(band*0.032,band*0.075,Math.max(filt,0))*(1+merge*0.3);
+  const raw=(t,ch)=>brain(t,ch)+(1-filt)*(drift(t,ch)+0.7*mains(t))+(ch===0?spike(t):0);
+  const y3=lerp(top+band*0.27,top+band*0.5,merge), y4=lerp(top+band*0.75,top+band*0.5,merge);
+  c.save(); c.beginPath(); c.rect(0,top-4,W,traceH-18-top+4); c.clip();
   const step=s>=1?(1/128):(1/1000);
   const line=(fn,y0,col,a,width,from=0,to=T)=>{ c.globalAlpha=a; c.strokeStyle=col; c.lineWidth=width; c.beginPath(); let first=true;
     for(let t=from;t<=to;t+=step){ const yy=y0-fn(t)*amp; first?c.moveTo(X(t),yy):c.lineTo(X(t),yy); first=false;} c.stroke(); c.globalAlpha=1; };
@@ -1036,21 +1047,26 @@ function drawClean(c,W,H,s,p){
     if(rej>0){ line(d,y3,tr,gAlpha,2,0,5.0); line(d,y3,tr,gAlpha,2,6.0,T); line(d,y3,lerp(0,1,1)?mut:tr,gAlpha*(1-rej*0.8),2,5.0,6.0); }
     else line(d,y3,tr,gAlpha,2);
     c.fillStyle=tr; c.globalAlpha=merge; c.fillText("C3−C4",6,y3+4); c.globalAlpha=1; }
-  // noise annotations
-  if(filt<1 && s<3){ c.globalAlpha=1-filt; c.fillStyle=bad; c.fillText("↙ slow drift",X(0.6),traceH*0.12); c.fillText("50 Hz hum (fuzz) ↘",X(2.3),traceH*0.92); c.globalAlpha=1; }
-  if(rej<1 && s>=0){ c.globalAlpha=(1-rej)*(s<4?1:1); c.fillStyle=bad; c.fillText("movement artefact",X(5.0),traceH*0.08); c.globalAlpha=1; }
   // rejection box
-  if(rej>0){ c.globalAlpha=0.14*rej; c.fillStyle=bad; c.fillRect(X(5.0),10,X(6.0)-X(5.0),traceH-30); c.globalAlpha=rej*(1-feat*0.5); c.strokeStyle=bad; c.lineWidth=1.5; c.setLineDash([5,4]); c.strokeRect(X(5.0),10,X(6.0)-X(5.0),traceH-30); c.setLineDash([]); c.fillStyle=bad; c.fillText("rejected",X(5.05),traceH-24); c.globalAlpha=1; }
+  if(rej>0){ c.globalAlpha=0.14*rej; c.fillStyle=bad; c.fillRect(X(5.0),top,X(6.0)-X(5.0),band); c.globalAlpha=rej*(1-feat*0.5); c.strokeStyle=bad; c.lineWidth=1.5; c.setLineDash([5,4]); c.strokeRect(X(5.0),top,X(6.0)-X(5.0),band); c.setLineDash([]); c.globalAlpha=1; }
+  c.restore();
+  // annotations live in a strip above the traces, never on top of them
+  c.font="600 12px "+getComputedStyle(document.body).fontFamily; c.fillStyle=bad;
+  if(s<2||(s===2&&p<1)){ c.globalAlpha=1-filt; c.fillText(narrow?"drift + 50 Hz hum":"noise: slow drift + 50 Hz mains hum",L,18); c.globalAlpha=1; }
+  if(rej<1){ c.globalAlpha=1-rej; c.textAlign="right"; c.fillText("artefact ↓",X(5.45)+30>R?R:X(5.45)+30,18); c.textAlign="left"; c.globalAlpha=1; }
+  if(rej>0){ c.globalAlpha=rej; c.textAlign="center"; c.fillText("rejected",X(5.5),18); c.textAlign="left"; c.globalAlpha=1; }
+  if(s>=2&&filt>0&&s<4){ c.globalAlpha=filt; c.fillStyle=css("--good"); c.fillText("✓ drift and hum removed",L,18); c.globalAlpha=1; }
   // sampling counter
-  if(s<=1){ const rate=Math.round(lerp(1000,128,at(1))); c.fillStyle=ink; c.font="600 13px "+getComputedStyle(document.body).fontFamily; c.textAlign="right"; c.fillText(rate+" samples / s",R,traceH-4); c.textAlign="left";
+  if(s<=1){ const rate=Math.round(lerp(1000,128,at(1))); c.fillStyle=ink; c.font="600 13px "+getComputedStyle(document.body).fontFamily; c.textAlign="right"; c.fillText(rate+" samples/s",R,traceH-4); c.textAlign="left";
     if(s===1){ c.globalAlpha=p; c.fillStyle=css("--good"); c.fillText("✓ checksum OK",L,traceH-4); c.globalAlpha=1; } }
   // windows
   if(win>0){ const sweep=win*T; c.strokeStyle=ink; c.lineWidth=1.5;
-    [2,4,6].forEach(t=>{ if(t<=sweep){ c.beginPath(); c.moveTo(X(t),6); c.lineTo(X(t),traceH-18); c.stroke(); } });
-    c.font="600 12px "+getComputedStyle(document.body).fontFamily;
-    [0,1,2,3].forEach(i=>{ if(i*2+1<=sweep+0.5){ const ok=i!==2; c.fillStyle=ok?css("--good"):bad; c.fillText(`window ${i+1} ${ok?"✓":"✗"}`,X(i*2+0.35),traceH-4);} }); }
+    [2,4,6].forEach(t=>{ if(t<=sweep){ c.beginPath(); c.moveTo(X(t),top); c.lineTo(X(t),traceH-22); c.stroke(); } });
+    c.font="600 12px "+getComputedStyle(document.body).fontFamily; c.textAlign="center";
+    [0,1,2,3].forEach(i=>{ if(i*2+1<=sweep+0.5){ const ok=i!==2; c.fillStyle=ok?css("--good"):bad; c.fillText(`${narrow?"W":"window "}${i+1} ${ok?"✓":"✗"}`,X(i*2+1),traceH-4);} }); c.textAlign="left"; }
   // features
   if(feat>0){ const bands=[["δ",0.30],["θ",0.27],["α",0.33],["β",0.10]]; const top=traceH+10, bh=H-top-26, bw=(R-L)/4;
+    c.globalAlpha=0.25*feat; c.fillStyle=css("--card"); c.globalAlpha=1;
     c.font="600 13px "+getComputedStyle(document.body).fontFamily;
     bands.forEach((b,i)=>{ const h=bh*b[1]/0.36*feat; c.fillStyle=tr; c.globalAlpha=0.85; c.fillRect(L+i*bw+bw*0.2,top+bh-h,bw*0.6,h); c.globalAlpha=1; c.fillStyle=ink; c.textAlign="center"; c.fillText(`${b[0]} ${Math.round(b[1]*100*feat)}%`,L+i*bw+bw/2,H-8); c.textAlign="left"; });
     c.fillStyle=mut; c.fillText("relative power, one clean window",L,top+12); }
@@ -1097,16 +1113,31 @@ $$("#decSeg button").forEach(b=>b.onclick=()=>{ decG=b.dataset.g; $$("#decSeg bu
 /* ---- O3 cross-validation + permutation ---- */
 const cvSvg=$("#cvSvg"), permSvg=$("#permSvg");
 const P=Array.from({length:37},(_,i)=>({cls:i<11?"mcs":"vs",fold:0}));
-el("text",{x:20,y:24,"font-size":14,"font-weight":700},cvSvg).textContent="Training: the model learns here";
-el("text",{x:430,y:24,"font-size":14,"font-weight":700},cvSvg).textContent="Test: never seen";
-el("rect",{x:10,y:34,width:390,height:230,rx:10,fill:"none",style:"stroke:var(--line)"},cvSvg);
-el("rect",{x:420,y:34,width:170,height:230,rx:10,fill:"none",style:"stroke:var(--trace)","stroke-dasharray":"6 4"},cvSvg);
-const cvCounter=el("text",{x:20,y:290,"font-size":13,"font-family":"JetBrains Mono, monospace"},cvSvg);
-P.forEach(pt=>{ pt.el=el("circle",{cx:0,cy:0,r:12},cvSvg); pt.el.style.fill=`var(--${pt.cls})`; });
+let cvCounter, cvGeo, cvFold=-1, cvNarrow=null;
 function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 function assignFolds(){ let k=Math.floor(Math.random()*5); ["mcs","vs"].forEach(cl=>shuffle(P.filter(p=>p.cls===cl)).forEach(p=>{p.fold=k%5;k++;})); }
-function layout(f){ let tr=0,te=0; P.forEach(pt=>{ let x,y; if(pt.fold===f){ x=448+(te%4)*42; y=64+Math.floor(te/4)*42; te++; } else { x=36+(tr%9)*42; y=64+Math.floor(tr/9)*42; tr++; } pt.el.style.transform=`translate(${x}px,${y}px)`; }); }
-assignFolds(); layout(-1); cvCounter.textContent="37 patients · press Play";
+function buildCV(){
+  const narrow=cvSvg.parentElement.getBoundingClientRect().width<560;
+  if(narrow===cvNarrow) return; cvNarrow=narrow;
+  const old=cvCounter?cvCounter.textContent:"37 patients · press Play";
+  cvSvg.innerHTML="";
+  // narrow: stacked boxes (training above, test below); wide: side by side
+  cvGeo = narrow
+    ? {vb:"0 0 340 470", tr:{x:6,y:34,w:328,h:258,cols:7,x0:32,y0:60}, te:{x:6,y:326,w:328,h:104,cols:7,x0:32,y0:356}, trLab:[10,22], teLab:[10,316], cnt:[10,458], sp:44}
+    : {vb:"0 0 600 300", tr:{x:10,y:34,w:390,h:230,cols:9,x0:36,y0:64}, te:{x:420,y:34,w:170,h:230,cols:4,x0:448,y0:64}, trLab:[20,24], teLab:[430,24], cnt:[20,290], sp:42};
+  const g=cvGeo; cvSvg.setAttribute("viewBox",g.vb);
+  el("text",{x:g.trLab[0],y:g.trLab[1],"font-size":15,"font-weight":700},cvSvg).textContent="Training: the model learns here";
+  el("text",{x:g.teLab[0],y:g.teLab[1],"font-size":15,"font-weight":700},cvSvg).textContent=narrow?"Test: never seen by the model":"Test: never seen";
+  el("rect",{x:g.tr.x,y:g.tr.y,width:g.tr.w,height:g.tr.h,rx:10,fill:"none",style:"stroke:var(--line)"},cvSvg);
+  el("rect",{x:g.te.x,y:g.te.y,width:g.te.w,height:g.te.h,rx:10,fill:"none",style:"stroke:var(--trace)","stroke-dasharray":"6 4"},cvSvg);
+  cvCounter=el("text",{x:g.cnt[0],y:g.cnt[1],"font-size":14,"font-family":"JetBrains Mono, monospace"},cvSvg); cvCounter.textContent=old;
+  P.forEach(pt=>{ pt.el=el("circle",{cx:0,cy:0,r:13},cvSvg); pt.el.style.fill=`var(--${pt.cls})`; });
+  P.forEach(pt=>pt.el.style.transition="none"); layout(cvFold); cvSvg.getBoundingClientRect(); P.forEach(pt=>pt.el.style.transition="");
+}
+// each patient keeps a fixed seat in the training box; only the held-out fold moves to the test box
+function layout(f){ cvFold=f; const g=cvGeo; let te=0; P.forEach((pt,i)=>{ let x,y; if(pt.fold===f){ x=g.te.x0+(te%g.te.cols)*g.sp; y=g.te.y0+Math.floor(te/g.te.cols)*g.sp; te++; } else { x=g.tr.x0+(i%g.tr.cols)*g.sp; y=g.tr.y0+Math.floor(i/g.tr.cols)*g.sp; } pt.el.style.transform=`translate(${x}px,${y}px)`; pt.el.style.opacity=1; }); }
+assignFolds(); buildCV();
+addEventListener("resize",()=>{ buildCV(); });
 let cvRun=0;
 const cvCap=$("#cvCap");
 const setCap=h=>cvCap.innerHTML=h;
@@ -1124,7 +1155,7 @@ $("#cvPlay").onclick=async()=>{ const me=++cvRun;
   setCap("<b>Done.</b> Every patient was predicted 100 times by models that never saw them. The AUCs on this page are averaged this way, so they are not inflated by lucky splits or leakage.");
 };
 // permutation histogram
-function drawPermAxes(){ permSvg.innerHTML=""; const x0=20,x1=410,sc=v=>x0+(x1-x0)*(v-0.2)/0.6;
+function drawPermAxes(){ permSvg.innerHTML=""; const PW=permSvg.parentElement.getBoundingClientRect().width<560?340:420; permSvg.setAttribute("viewBox",`0 0 ${PW} 300`); const x0=20,x1=PW-14,sc=v=>x0+(x1-x0)*(v-0.2)/0.6;
   el("line",{x1:x0,x2:x1,y1:250,y2:250,class:"ax"},permSvg);
   [0.2,0.35,0.5,0.65,0.8].forEach(v=>{ el("line",{x1:sc(v),x2:sc(v),y1:250,y2:255,class:"ax"},permSvg); el("text",{x:sc(v),y:270,"text-anchor":"middle",class:"lbl"},permSvg).textContent=v.toFixed(2); });
   el("text",{x:x1,y:290,"text-anchor":"end",class:"lbl"},permSvg).textContent="AUC when labels are shuffled (luck only)";
@@ -1145,8 +1176,8 @@ $("#permPlay").onclick=async()=>{ const me=++permRun; cvRun++; layout(-1); permS
     setCap(`<b>Shuffling.</b> MCS and VS/UWS labels are mixed up at random, so there is nothing real to learn. The whole pipeline is run again each time and its AUC goes into the histogram (${n} so far).`);
     await sleep(110); }
   P.forEach(p=>p.el.style.fill=`var(--${p.cls})`);
-  const mark=(v,col,lab,yy)=>{ el("line",{x1:permSc(v),x2:permSc(v),y1:40,y2:250,stroke:css(col),"stroke-width":2.5},permSvg); el("text",{x:permSc(v)+5,y:yy,"font-size":12,"font-weight":700,fill:css(col)},permSvg).textContent=lab; };
-  mark(0.552,"--muted","primary model 0.552",44); mark(0.668,"--trace","relative alpha 0.668",62);
+  const mark=(v,col,lab,yy)=>{ el("line",{x1:permSc(v),x2:permSc(v),y1:78,y2:250,stroke:css(col),"stroke-width":2.5},permSvg); el("line",{x1:20,x2:34,y1:yy-4,y2:yy-4,stroke:css(col),"stroke-width":3},permSvg); el("text",{x:40,y:yy,"font-size":13,"font-weight":700,fill:css(col)},permSvg).textContent=lab; };
+  mark(0.552,"--muted","primary model, AUC 0.552",44); mark(0.668,"--trace","relative alpha, AUC 0.668",64);
   cvCounter.textContent="1000 shuffles (illustration)";
   setCap("<b>Result.</b> Luck alone often reaches 0.55, so the primary model (0.552) is not distinguishable from chance (real p = 0.247). Relative alpha (0.668) sits in the tail that luck rarely reaches (real p = 0.030). The histogram here is simulated to show the idea.");
 };
