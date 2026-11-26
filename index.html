@@ -37,7 +37,7 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
 body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-  background-size:100% 40px,40px 100%;background-attachment:fixed}
+  background-size:100% 40px,40px 100%}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--card)}
 .wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1,h2,h3,h4{font-family:var(--f-display);line-height:1.12;text-wrap:balance;margin:0}
@@ -238,9 +238,10 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
 .reveal{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
 .reveal.pre{transform:translateY(22px)}
 @media (prefers-reduced-motion: reduce){.reveal,.reveal.pre{transition:none;transform:none}}
-.journey .pulse{position:absolute;top:15px;left:4%;width:10px;height:10px;border-radius:50%;background:var(--trace);box-shadow:0 0 0 4px var(--trace-soft);animation:travel 7s linear infinite;z-index:0}
+.journey .pulse{position:absolute;top:13px;left:4%;right:4%;height:14px;overflow:hidden;z-index:0;pointer-events:none;container-type:inline-size}
+.journey .pulse::before{content:"";position:absolute;left:0;top:2px;width:10px;height:10px;border-radius:50%;background:var(--trace);box-shadow:0 0 0 3px var(--trace-soft);animation:travel 7s linear infinite;will-change:transform}
 .jstep{z-index:1}
-@keyframes travel{from{left:4%}to{left:96%}}
+@keyframes travel{from{transform:translateX(0)}to{transform:translateX(calc(100cqw - 10px))}}
 @media (max-width:700px){.journey .pulse{display:none}}
 @media (prefers-reduced-motion: reduce){.journey .pulse{animation:none;display:none}}
 @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
@@ -765,19 +766,27 @@ sizeCv(); addEventListener("resize",()=>{sizeCv(); drawSS();});
 const ph=[Math.random()*6,Math.random()*6,Math.random()*6,Math.random()*6];
 function amps(){ return {d:0.7, th:0.35+0.9*slow, al:1.25-0.95*slow, be:0.18}; }
 function sig(t){ const a=amps(); return a.d*Math.sin(2*Math.PI*2*t+ph[0]) + a.th*Math.sin(2*Math.PI*6*t+ph[1]) + a.al*Math.sin(2*Math.PI*10*t+ph[2])*(0.7+0.3*Math.sin(2*Math.PI*0.4*t)) + a.be*Math.sin(2*Math.PI*20*t+ph[3]) + 0.12*Math.sin(2*Math.PI*37*t*1.3); }
+// colours are cached (re-read on theme change); the loop runs at ~30 fps and only while the hero is on screen
+let eegCol={grid:css("--grid"),trace:css("--trace")}, eegOn=true, eegLast=0, eegRaf=0;
 function drawEEG(ts){
+  eegRaf=0;
+  if(!reduce && ts-eegLast<33){ if(eegOn) eegRaf=requestAnimationFrame(drawEEG); return; }
+  eegLast=ts;
   const W=cv.width,H=cv.height; ctx.clearRect(0,0,W,H);
-  ctx.strokeStyle=css("--grid"); ctx.lineWidth=1;
+  ctx.strokeStyle=eegCol.grid; ctx.lineWidth=1;
   for(let x=0;x<W;x+=W/10){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
-  ctx.strokeStyle=css("--trace"); ctx.lineWidth=1.6*devicePixelRatio; ctx.beginPath();
-  const sec=4, off=reduce?0:(ts/1000);
-  for(let i=0;i<=W;i+=2){ const t=off+i/W*sec; const y=H/2 - sig(t)*H*0.17; i?ctx.lineTo(i,y):ctx.moveTo(i,y); }
+  ctx.strokeStyle=eegCol.trace; ctx.lineWidth=1.6*devicePixelRatio; ctx.beginPath();
+  const sec=4, off=reduce?0:(ts/1000), stepPx=3*devicePixelRatio;
+  for(let i=0;i<=W;i+=stepPx){ const t=off+i/W*sec; const y=H/2 - sig(t)*H*0.17; i?ctx.lineTo(i,y):ctx.moveTo(i,y); }
   ctx.stroke();
-  if(!reduce) requestAnimationFrame(drawEEG);
+  if(!reduce && eegOn) eegRaf=requestAnimationFrame(drawEEG);
 }
+const startEEG=()=>{ if(!eegRaf && !reduce) eegRaf=requestAnimationFrame(drawEEG); };
+new IntersectionObserver(es=>{ eegOn=es[0].isIntersecting && !document.hidden; if(eegOn) startEEG(); }).observe(cv);
+document.addEventListener("visibilitychange",()=>{ eegOn=!document.hidden && cv.getBoundingClientRect().bottom>0; if(eegOn) startEEG(); });
 function updBands(){ const a=amps(); const v=[a.d,a.th,a.al,a.be]; const m=1.3; $$("#bands div").forEach((d,i)=>d.style.height=(v[i]**2/(m*m)*100)+"%"); const r=(a.th**2)/(a.al**2); $("#ratioOut").textContent="θ/α = "+r.toFixed(2); $("#slowOut").textContent=Math.round(slow*100); }
 $("#slow").oninput=e=>{slow=e.target.value/100; updBands(); if(reduce) drawEEG(0);};
-updBands(); requestAnimationFrame(drawEEG);
+updBands(); if(reduce) drawEEG(0); else startEEG();
 
 /* ---------- states ---------- */
 const S={
@@ -1196,7 +1205,7 @@ const io2=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) ret
 $$(".panel, .num, .anim, .state, .jstep").forEach(e=>io2.observe(e));
 
 /* redraw on theme change */
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{ drawHarm($("#hAfter").getAttribute("aria-pressed")==="true"); drawForest(); drawAUC(); drawSS(); updMDC(); const k=$$("#featSeg button").find(b=>b.getAttribute("aria-pressed")==="true"); drawDist(dS.value/100); cleanS.render(); decS.render(); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{ drawHarm($("#hAfter").getAttribute("aria-pressed")==="true"); drawForest(); drawAUC(); drawSS(); updMDC(); const k=$$("#featSeg button").find(b=>b.getAttribute("aria-pressed")==="true"); drawDist(dS.value/100); cleanS.render(); decS.render(); eegCol={grid:css("--grid"),trace:css("--trace")}; });
 })();
 </script>
 
