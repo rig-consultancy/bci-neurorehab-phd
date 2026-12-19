@@ -220,6 +220,13 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
 .note{font-size:.85rem;color:var(--muted)}
 .callout{border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:8px;padding:14px 16px}
 
+/* one-minute summary */
+.steps8{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.steps8 a{display:grid;gap:8px;align-content:start;text-decoration:none;color:var(--ink);padding:18px}
+.steps8 a:hover{border-color:var(--trace)}
+.steps8 h3{font-size:1.05rem;color:var(--trace)}
+.steps8 p{font-size:.97rem}
+
 /* go deeper */
 .deep{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
 .deep>summary{cursor:pointer;padding:16px 20px;font-family:var(--f-display);font-weight:700;font-size:1.1rem;color:var(--trace)}
@@ -303,7 +310,7 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
   <div class="wrap">
     <span class="brand">BCI · DoC</span>
     <nav class="chan" id="chan" aria-label="Sections">
-      <a href="#story">Problem</a><a href="#brain">Brain</a><a href="#gaps">Gaps</a><a href="#data">Data</a><a href="#o1">O1</a><a href="#o2">O2</a><a href="#o3">O3</a><a href="#o4">O4</a><a href="#method">How</a><a href="#results">Results</a><a href="#questions">Q&amp;A</a><a href="#glossary">Terms</a><a href="#papers">Papers</a>
+      <a href="#summary">Summary</a><a href="#story">Problem</a><a href="#brain">Brain</a><a href="#gaps">Gaps</a><a href="#data">Data</a><a href="#o1">O1</a><a href="#o2">O2</a><a href="#o3">O3</a><a href="#o4">O4</a><a href="#method">How</a><a href="#results">Results</a><a href="#questions">Q&amp;A</a><a href="#glossary">Terms</a><a href="#papers">Papers</a>
     </nav>
     <div class="mode" role="group" aria-label="Explanation level">
       <button id="mPlain" aria-pressed="true">Plain</button><button id="mTech" aria-pressed="false">Technical</button>
@@ -349,6 +356,18 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
     </nav>
   </div>
 </header>
+
+<!-- ONE MINUTE -->
+<section id="summary">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Short on time?</span>
+      <h2>The complete project in one minute</h2>
+      <p class="lead">Eight steps from the problem to the conclusion. Choose any step to read the details.</p>
+    </div>
+    <div class="steps8"><a class="panel" href="#story"><h3>1 · Problem</h3><p>Some patients are awake after a severe brain injury, but nobody can be sure whether they are aware.</p></a><a class="panel" href="#gaps"><h3>2 · Gap</h3><p>EEG could help, but many studies do not show whether a result is repeatable or how often a test is wrong.</p></a><a class="panel" href="#data"><h3>3 · Data</h3><p>Three public datasets: 41 patients (37 in the main analysis) and 63 healthy people. Nobody new was recorded.</p></a><a class="panel" href="#o1"><h3>4 · Objective 1: clean</h3><p>All recordings went through one checked process. The gap between the two healthy datasets fell from 0.55 to 0.15.</p></a><a class="panel" href="#o2"><h3>5 · Objective 2: measure</h3><p>52 features were tested. Two passed every check: theta/alpha and delta/alpha were higher in MCS in this group.</p></a><a class="panel" href="#o3"><h3>6 · Objective 3: predict</h3><p>Machine learning could not separate the two patient groups reliably. 530 to 1106 patients are needed; 37 were available.</p></a><a class="panel" href="#o4"><h3>7 · Objective 4: support</h3><p>A prototype with three parts: monitoring, a command test (2 false alarms in 37 patients) and a report that prints its own limits.</p></a><a class="panel" href="#results"><h3>8 · Conclusion</h3><p>A careful research prototype. It shows what EEG can support today, and what it cannot. It does not diagnose patients.</p></a></div>
+  </div>
+</section>
 
 <!-- PROBLEM -->
 <section id="story">
@@ -911,7 +930,7 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
 <section id="questions">
   <div class="wrap">
     <div class="sec-head"><span class="eyebrow">Questions people ask</span><h2>Ten honest answers</h2><p class="lead">Tap a question to open the answer.</p></div>
-    <div class="panel"><details class="qa"><summary>Can this tool tell whether a patient is conscious?</summary><p>No. It supports the bedside examination with measured EEG values and their error. It does not diagnose, and it is not clinically validated.</p></details><details class="qa"><summary>How does it help rehabilitation?</summary><p>It gives measuring tools for three decisions: assessing the patient, seeing whether a change is larger than noise, and testing whether the patient can follow a command. No rehabilitation treatment was tested.</p></details><details class="qa"><summary>Why did the machine-learning models fail?</summary><p>Most likely because there were too few patients. With 11 MCS patients and 9 features there is about one patient per feature. The features also overlap strongly: they carry about four independent pieces of information.</p></details><details class="qa"><summary>Is a negative result useful?</summary><p>Yes. It was tested strictly and it tells other researchers how many patients they need. It also explains why very high accuracy in small studies needs care.</p></details><details class="qa"><summary>Why not try more models until one works?</summary><p>With 37 patients, one of many models will look good by luck. The models were fixed in advance to avoid that.</p></details><details class="qa"><summary>Why was relative alpha used for monitoring, and not theta/alpha?</summary><p>Relative alpha was chosen from the literature before the results. Choosing theta/alpha because it looked best on these patients would be circular.</p></details><details class="qa"><summary>If the command test says “not detected”, is the patient unaware?</summary><p>No. The test also missed 25 of 54 healthy people who were doing the task. “Not detected” only means that no response was found.</p></details><details class="qa"><summary>Has the command test been tried on patients?</summary><p>Only for false alarms, on recordings without a task. No recordings of patients doing the task were available.</p></details><details class="qa"><summary>What happens if outside data cannot be obtained?</summary><p>The thesis will state clearly that only internal validation was done, and outside testing becomes future work. The analysis plan is already fixed.</p></details><details class="qa"><summary>Were patients at risk, or were their names used?</summary><p>No. Only public recordings without names were analysed. Nobody was recorded or contacted.</p></details></div>
+    <div class="panel"><details class="qa"><summary>Can this tool tell whether a patient is conscious?</summary><p>No. It supports the bedside examination with measured EEG values and their error. It does not diagnose, and it is not clinically validated.</p></details><details class="qa"><summary>How does it help rehabilitation?</summary><p>It gives measuring tools for three decisions: assessing the patient, seeing whether a change is larger than noise, and testing whether the patient can follow a command. No rehabilitation treatment was tested.</p></details><details class="qa"><summary>Why did the machine-learning models fail?</summary><p>Most likely because there were too few patients. With 11 MCS patients and 9 features there is about one patient per feature. The features also overlap strongly: the 14 C3–C4 features carry only about four independent pieces of information.</p></details><details class="qa"><summary>Is a negative result useful?</summary><p>Yes. It was tested strictly and it tells other researchers how many patients they need. It also explains why very high accuracy in small studies needs care.</p></details><details class="qa"><summary>Why not try more models until one works?</summary><p>With 37 patients, one of many models will look good by luck. The models were fixed in advance to avoid that.</p></details><details class="qa"><summary>Why was relative alpha used for monitoring, and not theta/alpha?</summary><p>Relative alpha was chosen from the literature before the results. Choosing theta/alpha because it looked best on these patients would be circular.</p></details><details class="qa"><summary>If the command test says “not detected”, is the patient unaware?</summary><p>No. The test also missed 25 of 54 healthy people who were doing the task. “Not detected” only means that no response was found.</p></details><details class="qa"><summary>Has the command test been tried on patients?</summary><p>Only for false alarms, on recordings without a task. No recordings of patients doing the task were available.</p></details><details class="qa"><summary>What happens if outside data cannot be obtained?</summary><p>The thesis will state clearly that only internal validation was done, and outside testing becomes future work. The analysis plan is already fixed.</p></details><details class="qa"><summary>Were patients at risk, or were their names used?</summary><p>No. Only public recordings without names were analysed. Nobody was recorded or contacted.</p></details></div>
   </div>
 </section>
 
