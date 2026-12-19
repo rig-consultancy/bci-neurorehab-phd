@@ -220,6 +220,23 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
 .note{font-size:.85rem;color:var(--muted)}
 .callout{border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);border-radius:8px;padding:14px 16px}
 
+/* go deeper */
+.deep{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.deep>summary{cursor:pointer;padding:16px 20px;font-family:var(--f-display);font-weight:700;font-size:1.1rem;color:var(--trace)}
+.deep[open]>summary{border-bottom:1px solid var(--line)}
+.deep-in{padding:20px;display:grid;gap:22px}
+.deep-in ol,.deep-in ul{margin:0;padding-left:22px;display:grid;gap:8px;max-width:80ch}
+.fig{margin:0;display:grid;gap:8px}
+.fig .sheet{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto}
+.fig img{display:block;margin:0 auto;width:100%;height:auto}
+.fig figcaption{font-size:.92rem;color:var(--muted);max-width:80ch}
+.fig figcaption b{color:var(--ink)}
+@media (max-width:640px){.fig img.wide{min-width:680px}}
+.qa{border-bottom:1px solid var(--line)}
+.qa:last-child{border-bottom:0}
+.qa summary{cursor:pointer;padding:14px 4px;font-weight:700}
+.qa p{padding:0 4px 16px}
+
 /* animated explainers */
 .anim{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:24px}
 .anim-hd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
@@ -286,7 +303,7 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
   <div class="wrap">
     <span class="brand">BCI · DoC</span>
     <nav class="chan" id="chan" aria-label="Sections">
-      <a href="#story">Problem</a><a href="#brain">Brain</a><a href="#data">Data</a><a href="#o1">O1</a><a href="#o2">O2</a><a href="#o3">O3</a><a href="#o4">O4</a><a href="#method">How</a><a href="#results">Results</a><a href="#glossary">Terms</a><a href="#papers">Papers</a>
+      <a href="#story">Problem</a><a href="#brain">Brain</a><a href="#gaps">Gaps</a><a href="#data">Data</a><a href="#o1">O1</a><a href="#o2">O2</a><a href="#o3">O3</a><a href="#o4">O4</a><a href="#method">How</a><a href="#results">Results</a><a href="#questions">Q&amp;A</a><a href="#glossary">Terms</a><a href="#papers">Papers</a>
     </nav>
     <div class="mode" role="group" aria-label="Explanation level">
       <button id="mPlain" aria-pressed="true">Plain</button><button id="mTech" aria-pressed="false">Technical</button>
@@ -479,6 +496,41 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
   </div>
 </section>
 
+<!-- GAPS -->
+<section id="gaps">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">What was known, what was missing</span>
+      <h2>Earlier studies and the research gaps</h2>
+      <p class="lead">EEG is promising for these patients, but two questions are often left open: is the result repeatable, and how often is the test wrong?</p>
+    </div>
+    <div class="scroll-x panel" style="padding:0"><table>
+      <thead><tr><th>Study</th><th>What it found</th><th>What stays open</th></tr></thead><tbody>
+      <tr><td><a href="https://doi.org/10.1186/1471-2377-9-35">Schnakers 2009</a></td><td>Bedside misdiagnosis is common without a standard scale</td><td>The scale still needs the patient to move or respond</td></tr>
+      <tr><td><a href="https://doi.org/10.1002/hbm.26586">Ma 2024</a></td><td>Of 380 EEG measures in 296 people, relative alpha and delta were the most dependable</td><td>Repeatability within one patient</td></tr>
+      <tr><td><a href="https://doi.org/10.1056/nejmoa2400645">Bodien 2024</a></td><td>Hidden command following in 25% of 241 unresponsive patients</td><td>False-alarm rate not reported in the abstract</td></tr>
+      <tr><td><a href="https://doi.org/10.3389/fninf.2026.1930795">Aggul 2026</a></td><td>In other conditions, splitting data wrongly raised accuracy from 61% to 96%</td><td>Not studied in DoC</td></tr>
+      <tr><td><a href="https://doi.org/10.1186/s12967-026-08108-y">Mou 2026</a></td><td>Machine learning reached AUC 0.75 on outside patients</td><td>Modest accuracy, even with 583 patients</td></tr>
+      <tr><td><a href="https://doi.org/10.64898/2026.11.03.26367200">Gorenshtein 2026</a> (preprint)</td><td>Up to 23% false calls on EEG recorded without commands</td><td>Not yet peer reviewed</td></tr>
+      </tbody></table></div>
+    <h3 style="margin:40px 0 16px">Six gaps, six answers</h3>
+    <div class="scroll-x panel" style="padding:0"><table>
+      <thead><tr><th>Gap</th><th>What is missing</th><th>Answer in this project</th><th>Obj.</th></tr></thead><tbody>
+      <tr><td class="mono">G1</td><td>A common form for healthy and patient EEG</td><td>One checked cleaning pipeline</td><td class="mono">O1</td></tr>
+      <tr><td class="mono">G2</td><td>Repeatability and robustness of overnight features</td><td>Every feature tested in both halves of the night and under other settings</td><td class="mono">O2</td></tr>
+      <tr><td class="mono">G3</td><td>Proof that automatic sleep staging works in DoC</td><td>One sleep tool tested for plausibility</td><td class="mono">O2</td></tr>
+      <tr><td class="mono">G4</td><td>Fair machine-learning tests with enough patients</td><td>Testing by patient, one-feature comparison, sample-size calculation</td><td class="mono">O3</td></tr>
+      <tr><td class="mono">G5</td><td>False-alarm checks for command tests</td><td>False alarms measured in patients who had no task</td><td class="mono">O4</td></tr>
+      <tr><td class="mono">G6</td><td>Known measurement error for monitoring</td><td>Smallest change that exceeds noise, printed in every report</td><td class="mono">O4</td></tr>
+      </tbody></table></div>
+    <div class="grid2" style="margin-top:20px">
+      <div class="panel stack"><h4>Known tools used</h4><p>Filters, Welch spectra, wPLI, Cliff's δ, false-discovery control, ICC, logistic regression, SVM, random forest, EEGNet, CSP with LDA. None of these is new.</p></div>
+      <div class="panel stack"><h4>What is new</h4><p>The combination and the strict testing: one audited pipeline, features judged by repeatability, a leakage-controlled benchmark with a sample size, false alarms measured in patients, and a report that prints its own limits. In a PubMed search on 17 December 2026 we did not find these done together. That is not a claim to be the first.</p></div>
+    </div>
+    <details class="deep"><summary>Go deeper: the research design</summary><div class="deep-in"><figure class="fig"><div class="sheet"><img src="assets/fig_research_design.svg" alt="Three public datasets feed four objectives in order" loading="lazy" style="max-width:100%" class="wide"></div><figcaption><b>Figure 1.</b> The whole project in one picture. Each objective uses the output of the one before it, and each plan was fixed before its analysis.</figcaption></figure></div></details>
+  </div>
+</section>
+
 <!-- DATA -->
 <section id="data">
   <div class="wrap">
@@ -496,18 +548,20 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
       <div class="panel stack">
         <span class="tag"><i></i>Healthy</span>
         <h3>OpenBMI</h3>
-        <dl class="kv"><dt>Who</dt><dd>Healthy adults</dd><dt>Size</dt><dd>54 people, 2 days each</dd><dt>Signal</dt><dd>62 channels, 1000 Hz</dd><dt>Task</dt><dd>Imagine left / right hand</dd><dt>Used in</dt><dd>O1, O2, O4</dd></dl>
+        <dl class="kv"><dt>Who</dt><dd>Healthy adults</dd><dt>Size</dt><dd>54 people, 2 days each</dd><dt>Signal</dt><dd>62 channels, 1000 Hz</dd><dt>Task</dt><dd>Imagine left / right hand</dd><dt>Used in</dt><dd>O1, O3 (exploratory), O4</dd></dl>
       </div>
       <div class="panel stack">
         <span class="tag"><i></i>Healthy</span>
         <h3>BCI Competition IV-2a</h3>
-        <dl class="kv"><dt>Who</dt><dd>Healthy adults</dd><dt>Size</dt><dd>9 people, 2 days each</dd><dt>Signal</dt><dd>22 channels, 250 Hz</dd><dt>Task</dt><dd>4-class motor imagery</dd><dt>Used in</dt><dd>O1, O4</dd></dl>
+        <dl class="kv"><dt>Who</dt><dd>Healthy adults</dd><dt>Size</dt><dd>9 people, 2 days each</dd><dt>Signal</dt><dd>22 channels, 250 Hz</dd><dt>Task</dt><dd>4-class motor imagery</dd><dt>Used in</dt><dd>O1, O3 (exploratory), O4</dd></dl>
       </div>
     </div>
     <div class="callout" style="margin-top:20px">
       <h4>A detective story: the duplicate patient</h4>
       <p style="margin-top:6px">While writing the thesis, we found that two patient files (Patient 40 and Patient 42, both VS/UWS) were exactly the same recording, byte for byte (identical SHA-256 fingerprint). Patient 42 was removed and <b>every analysis in O1–O4 was run again</b>. All numbers on this page come from those re-runs: <b>37 patients (11 MCS, 26 VS/UWS)</b> after quality control.</p>
     </div>
+  
+    <details class="deep"><summary>Go deeper: how 42 files became 37 patients</summary><div class="deep-in"><figure class="fig"><div class="sheet"><img src="assets/fig_cohort_flow.svg" alt="Flow of recordings from 42 files to 37 patients" loading="lazy" style="max-width:100%" class="wide"></div><figcaption><b>Figure 2.</b> Every exclusion has a reason. Dashed boxes show what was removed.</figcaption></figure><ul><li><b>42 to 41:</b> one file was an exact copy of another and was removed.</li><li><b>41 to 38:</b> three patients had no usable C3–C4 signal (one electrode fault, two with amplitudes outside the rule).</li><li><b>38 to 37:</b> one patient's C4 channel was recorded at 32 Hz. That patient is kept only for features below 14 Hz. This is why some results show 38 patients.</li></ul><p><b>Why healthy people are not the main comparison.</b> Healthy volunteers were awake and doing a task, while patients were recorded overnight with other equipment. A difference between them could come from the recording, not from consciousness. The main comparison is therefore MCS against VS/UWS.</p></div></details>
   </div>
 </section>
 
@@ -565,6 +619,8 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
       </div>
     </div>
     <div class="panel" style="margin-top:20px"><b>In one sentence:</b> heterogeneous EEG can be harmonised, within limits; only C3–C4 is shared by all recordings, and healthy-vs-patient comparisons stay mixed up with recording state and equipment.</div>
+  
+    <details class="deep"><summary>Go deeper: every step, the choices and the weak points</summary><div class="deep-in"><figure class="fig"><div class="sheet"><img src="assets/fig_o1_pipeline.svg" alt="The 16 stages of the harmonisation pipeline" loading="lazy" style="max-width:100%" class="wide"></div><figcaption><b>Figure 3.</b> The 16 stages. Each stage writes its own checks; a failed check stops the run.</figcaption></figure><h4>Three choices and why</h4><ul><li><b>128 samples per second:</b> the rate of the patient recordings, so no data are invented.</li><li><b>1–30 Hz filter:</b> stays below the 35 Hz limit of the patient recorder, removes slow drift and mains noise.</li><li><b>C3–C4:</b> the only electrodes in all three datasets. Taking the difference between them also removes the effect of the reference electrode.</li></ul><figure class="fig"><div class="sheet"><img src="assets/fig_easy_c3c4.svg" alt="Brain from above with C3 on the left and C4 on the right" loading="lazy" style="max-width:300px"></div><figcaption><b>Figure 4.</b> C3 and C4 lie over the left and right movement areas. Average brain model (FreeSurfer fsaverage); positions are approximate.</figcaption></figure><h4>Does the result change with other settings?</h4><div class="scroll-x"><table><thead><tr><th>Setting changed</th><th>Agreement (ICC)</th></tr></thead><tbody><tr><td>Artefact threshold</td><td class="mono">≥ 0.98</td></tr><tr><td>Window length</td><td class="mono">0.978</td></tr><tr><td>High-pass at 0.5 Hz</td><td class="mono">0.985</td></tr><tr><td>Another filter type</td><td class="mono">0.83–0.98</td></tr><tr><td>Another reference electrode</td><td class="mono">median 0.71–0.81, lowest 0.12</td></tr></tbody></table></div><p><b>The two weak points.</b> The artefact rule found only 43 of 464 trials that experts had marked (κ = 0.14); removing those trials changed no result. And the choice of reference electrode clearly matters.</p></div></details>
   </div>
 </section>
 
@@ -623,10 +679,12 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
 
     <div class="grid3" style="margin-top:20px">
       <div class="panel stack"><span class="tag"><i></i>Main finding</span><p>The <b>theta/alpha ratio</b> at C3–C4 was higher in MCS: <span class="mono">δ = +0.65 (0.36–0.88), q = 0.004</span>, split-night ICC 0.86. It stayed between +0.56 and +0.65 in all sensitivity checks.</p></div>
-      <div class="panel stack"><span class="tag"><i style="background:var(--muted)"></i>No effect</span><p>The main <b>connectivity</b> feature (alpha wPLI) showed no difference: <span class="mono">δ = −0.08, q = 0.727</span>. The two sides "talking" did not separate the groups.</p></div>
-      <div class="panel stack"><span class="tag"><i style="background:var(--warn)"></i>Caution</span><p>The 14 C3–C4 features were very <b>redundant</b>: one component explained 82.7% of variance, about 4 truly independent features. Automatic sleep staging (YASA) failed a plausibility test in DoC, so it was not used.</p></div>
+      <div class="panel stack"><span class="tag"><i style="background:var(--muted)"></i>Not supported</span><p>The main <b>connectivity</b> feature (alpha wPLI) did not support our hypothesis: <span class="mono">δ = −0.08, q = 0.727</span>. This does not prove that there is no difference; the study may be too small to see it.</p></div>
+      <div class="panel stack"><span class="tag"><i style="background:var(--warn)"></i>Caution</span><p>The 14 C3–C4 features were very <b>redundant</b>: one component explained 82.7% of variance, about 4 truly independent features. Automatic sleep staging (YASA) failed a plausibility test on these recordings, so it was not used.</p></div>
     </div>
-    <div class="panel" style="margin-top:20px"><b>In one sentence:</b> one spectral signal, a higher theta/alpha ratio over C3–C4, distinguishes MCS from VS/UWS overnight. <span class="t">The direction is opposite to awake EEG studies and may reflect sleep organisation; across all families (post hoc) it is borderline, q = 0.075.</span><span class="p">This is the opposite direction to what awake EEG studies show, which may be because these were overnight (sleep) recordings.</span></div>
+    <div class="panel" style="margin-top:20px"><b>In one sentence:</b> in this group of patients, the theta/alpha ratio over C3–C4 was higher in MCS overnight. It needs confirmation in other patients. <span class="t">The direction is opposite to awake EEG studies and may reflect sleep organisation; across all families (post hoc) it is borderline, q = 0.075.</span><span class="p">This is the opposite direction to what awake EEG studies show, which may be because these were overnight (sleep) recordings.</span></div>
+  
+    <details class="deep"><summary>Go deeper: the decision chain, repeatability and the surprising direction</summary><div class="deep-in"><figure class="fig"><div class="sheet"><img src="assets/fig_o2_tiers.svg" alt="Decision chain from 52 features to tier 1, tier 2 and not supported" loading="lazy" style="max-width:100%" class="wide"></div><figcaption><b>Figure 5.</b> Each feature must pass every question in turn. 2 reached tier 1, 10 reached tier 2 and 40 were not supported.</figcaption></figure><p><b>How 58 becomes 52.</b> 58 features were computed: 55 planned ones and 3 exploratory ones that describe change through the night. Of the 55, three are variants of one measure used only as a check. That leaves 52 that were tested and ranked.</p><figure class="fig"><div class="sheet"><img src="assets/fig_ev_icc.svg" alt="Repeatability of the 12 tiered features with confidence intervals" loading="lazy" style="max-width:100%" class="wide"></div><figcaption><b>Figure 6.</b> Agreement between the first and second half of the night. 1 is perfect. This is one night only; agreement between different days is not known.</figcaption></figure><h4>Why is the direction opposite to daytime studies?</h4><p>Most daytime studies report more slow activity in VS/UWS. Here it was higher in MCS. We checked for a mistake:</p><ul><li>The formula and the sign of the statistic are correct (medians 4.18 in MCS, 2.08 in VS/UWS).</li><li>Both halves of the night give the same direction (δ +0.62 and +0.59).</li><li>The other electrode positions give the same direction.</li><li>Recording length, amount of clean data and start time were examined.</li></ul><p><b>What remains open:</b> sleep may be the reason, but we could not test it. The diagnosis labels come from the dataset authors and could not be checked against bedside scores.</p><p><b>Two q values.</b> Inside its own family of tests q = 0.004. Across all 52 features q = 0.075, which is above the usual 0.05 limit.</p></div></details>
   </div>
 </section>
 
@@ -653,7 +711,7 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
           <label style="font-size:.88rem;display:flex;gap:6px;align-items:center"><input type="checkbox" id="ciTog" checked> show 95% CI</label>
         </div>
         <svg class="chart" viewBox="0 0 440 220" id="aucSvg" role="img" aria-label="AUC by model"></svg>
-        <p class="note">Hatched line at 0.5 = chance. Relative alpha alone was the only one with a significant permutation test (p = 0.030).</p>
+        <p class="note">Hatched line at 0.5 = chance. Relative alpha alone had a permutation p = 0.030 in a separate 10-repeat test, but its 95% range includes 0.5, so the evidence is weak.</p>
       </div>
     </div>
 
@@ -683,7 +741,9 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
         </ul>
       </div>
     </div>
-    <div class="panel" style="margin-top:20px"><b>In one sentence:</b> with 37 patients, a single reliable index is more defensible than a complex classifier, and it should be used for <b>monitoring</b>, not diagnosis. This "negative" result is honest and valuable: it shows why many published high accuracies are likely too optimistic.</div>
+    <div class="panel" style="margin-top:20px"><b>In one sentence:</b> with 37 patients, a single repeatable index is more defensible than a complex classifier, but neither can diagnose a patient. This "negative" result is honest and valuable: it shows why many published high accuracies are likely too optimistic.</div>
+  
+    <details class="deep"><summary>Go deeper: how cheating was prevented, all models, and the sample size</summary><div class="deep-in"><figure class="fig"><div class="sheet"><img src="assets/fig_m_leakage.svg" alt="Nested cross-validation and the leakage guards" loading="lazy" style="max-width:100%" class="wide"></div><figcaption><b>Figure 7.</b> How the test was kept fair. Everything that learns from data happens inside the training part.</figcaption></figure><h4>Three sets of features</h4><ul><li><b>FS1 (9 features):</b> fixed before any group comparison. This is the main test.</li><li><b>FS2 (16):</b> FS1 plus seven more.</li><li><b>FS3 (58):</b> all features; the best ones are chosen again inside each training part.</li></ul><figure class="fig"><div class="sheet"><img src="assets/fig_res_auc.svg" alt="AUC with 95% ranges for seven models and two single-feature baselines" loading="lazy" style="max-width:100%" class="wide"></div><figcaption><b>Figure 8.</b> Each line is the 95% range. Almost all cross 0.5, the level of guessing. The last row is “circular”: that feature was chosen on the same patients, so its score is too good.</figcaption></figure><figure class="fig"><div class="sheet"><img src="assets/fig_ev_confusion.svg" alt="Confusion matrices at threshold 0.5 and the three-group model" loading="lazy" style="max-width:100%" class="wide"></div><figcaption><b>Figure 9.</b> How many patients each model placed correctly. In the three-group model, healthy people stand out because they were recorded differently.</figcaption></figure><p><b>Also reported:</b> the support-vector machine found no MCS patient at its normal threshold, and the main model's probabilities were poorly calibrated (slope 0.18; 1 is ideal).</p><h4>How many patients are needed?</h4><p>The Riley method was used with 9 features and 29.7% MCS patients. The answer depends on how strong the signal is:</p><div class="scroll-x"><table><thead><tr><th>Assumed strength of the signal (share of the maximum)</th><th>Patients needed</th></tr></thead><tbody><tr><td>20%</td><td class="mono">530</td></tr><tr><td>15%</td><td class="mono">722</td></tr><tr><td>10%</td><td class="mono">1106</td></tr><tr><td><b>Available in this project</b></td><td class="mono"><b>37</b></td></tr></tbody></table></div></div></details>
   </div>
 </section>
 
@@ -706,7 +766,7 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
       <div class="grid2">
         <div class="stack">
           <h3>M1 · Monitoring index</h3>
-          <p><span class="p">Uses relative alpha power at C3–C4, the most repeatable measure from O3. If a patient is recorded twice, a difference smaller than the <span class="g" data-g="mdc">minimal detectable change (MDC)</span> could be just measurement noise.</span><span class="t">Relative alpha at C3–C4; split-night ICC 0.910 (0.773–0.965); MDC₉₅ = 1.96·√2·SEM = 0.0251 (≈52% of cohort median, 1.45× the MCS–VS/UWS median gap). Simulation: a change of ~1.5–2 MDC₉₅ is needed for 80% detection.</span></p>
+          <p><span class="p">Uses relative alpha power at C3–C4. It was chosen from the literature before any result was seen, and it repeats well within one night. If a patient is recorded twice, a difference smaller than the <span class="g" data-g="mdc">minimal detectable change (MDC)</span> could be just measurement noise.</span><span class="t">Relative alpha at C3–C4; split-night ICC 0.910 (0.773–0.965); MDC₉₅ = 1.96·√2·SEM = 0.0251 (≈52% of cohort median, 1.45× the MCS–VS/UWS median gap). Simulation: a change of ~1.5–2 MDC₉₅ is needed for 80% detection.</span></p>
           <div class="nums">
             <div class="num"><div class="v">0.910</div><div class="l">ICC (repeatability)</div></div>
             <div class="num"><div class="v">0.0251</div><div class="l">MDC₉₅</div></div>
@@ -730,7 +790,7 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
       <div class="grid2">
         <div class="stack">
           <h3>M2 · Command-following test</h3>
-          <p><span class="p">The patient is asked to imagine moving the left or right hand. A detector, trained on healthy people, checks whether the brain changes on command. The most important safety question: <b>how often does it say "yes" when the patient could not possibly respond?</b> We measured this on DoC nights with random fake commands. Rule set in advance: stop if false alarms exceed 10%.</span><span class="t">CSP + LDA on C3/C4 trained on healthy MI, permutation test of left vs right imagery. Without DoC MI recordings, the primary safety endpoint is the false-alarm rate on task-free DoC EEG with random pseudo-commands; stop rule ≤ 10% (target 5%).</span></p>
+          <p><span class="p">The patient is asked to imagine moving the left or right hand. For each person, the detector first learns from that person's own first trials. It is then tested on that person's later trials, to see whether the brain changes on command. The most important safety question: <b>how often does it say "yes" when the patient could not possibly respond?</b> We measured this on DoC nights with random fake commands. Rule set in advance: stop if false alarms exceed 10%.</span><span class="t">CSP + shrinkage LDA on C3/C4, fitted on the training phase of the same participant only, permutation test of left vs right imagery. Without DoC MI recordings, the primary safety endpoint is the false-alarm rate on task-free DoC EEG with random pseudo-commands; stop rule ≤ 10% (target 5%).</span></p>
           <div class="seg" role="group" aria-label="Dataset" id="m2Seg">
             <button data-k="ob" aria-pressed="true">OpenBMI healthy</button><button data-k="bci" aria-pressed="false">BCI IV-2a healthy</button><button data-k="doc" aria-pressed="false">DoC (no task)</button>
           </div>
@@ -759,7 +819,9 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
         </div>
       </div>
     </div>
-    <div class="panel" style="margin-top:20px"><b>In one sentence:</b> a useful framework need not diagnose; it reports a monitoring index with known error, a command-following test with a controlled false-alarm rate (5.4%), and a report free of unsupported claims.</div>
+    <div class="panel" style="margin-top:20px"><b>In one sentence:</b> a useful framework need not diagnose; it reports a monitoring index with known error, a command-following test with a measured false-alarm rate (5.4%; the 5% target was not met), and a report free of unsupported claims.</div>
+  
+    <details class="deep"><summary>Go deeper: the three modules step by step</summary><div class="deep-in"><figure class="fig"><div class="sheet"><img src="assets/fig_o4_framework.svg" alt="The framework: monitoring, command following and the rule-based report" loading="lazy" style="max-width:100%" class="wide"></div><figcaption><b>Figure 10.</b> How the modules connect. The Objective 3 model enters only for information.</figcaption></figure><h4>M1: from repeatability to the noise limit</h4><ol><li>The two halves of the night agree with ICC 0.910.</li><li>Typical measurement error: 0.0302 × √(1 − 0.910) = 0.0091.</li><li>Smallest real change: 1.96 × √2 × 0.0091 = <b>0.0251</b>.</li></ol><figure class="fig"><div class="sheet"><img src="assets/fig_res_mdc.svg" alt="Share of simulated changes detected against the size of the change" loading="lazy" style="max-width:760px" class="wide"></div><figcaption><b>Figure 11.</b> Simulated changes. A change equal to the noise limit is found about half the time; about 1.5 to 2 times the limit is needed for 80%.</figcaption></figure><p><b>Caution.</b> Without any true change, 4 of 37 patients (10.8%) still went over the limit. It comes from one night, so changes over weeks may need a higher limit. It marks noise, not a clinically important improvement.</p><h4>M2: how the command test decides</h4><figure class="fig"><div class="sheet"><img src="assets/fig_m_m2.svg" alt="Steps of the command-following test in healthy people and the false-alarm check in patients" loading="lazy" style="max-width:100%" class="wide"></div><figcaption><b>Figure 12.</b> For each person the detector learns from the first part of that person's data and is tested on the later part. It says “detected” only if it beats 1000 random shuffles.</figcaption></figure><p><b>Why 2 of 37?</b> The test has a built-in error of about 5%. When the check was repeated with 20 sets of random labels, the rate was 4.7% (35 of 740). The 5% target is still reported as not met, because it was set in advance.</p><p><b>If commands come in blocks,</b> a block-wise test is needed: the simple test gave 13.5% false alarms, the block-wise test 2.7%.</p><h4>M3: the rules of the report</h4><figure class="fig"><div class="sheet"><img src="assets/fig_m_m3.svg" alt="Decision rules R0 to R3 of the report" loading="lazy" style="max-width:100%" class="wide"></div><figcaption><b>Figure 13.</b> The fixed rules. If the model's range includes 0.5, the report says that EEG does not separate the two groups for this patient.</figcaption></figure></div></details>
   </div>
 </section>
 
@@ -801,9 +863,9 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
         <thead><tr><th>Obj.</th><th>Question</th><th>Key result</th><th>What it means</th></tr></thead>
         <tbody>
           <tr><td class="mono"><b>O1</b></td><td>Can different EEG be made comparable and repeatable?</td><td>102 checks, 0 failed; dataset gap |δ| 0.55 → 0.15; night-half ICC 0.90–0.93</td><td>Yes, within limits: C3–C4 is the common ground</td></tr>
-          <tr><td class="mono"><b>O2</b></td><td>Which features differ between MCS and VS/UWS?</td><td>θ/α C3–C4 higher in MCS (δ = +0.65, q = 0.004); no connectivity effect; sleep staging invalid in DoC</td><td>Spectral slowing is the robust marker; 12 features passed on</td></tr>
-          <tr><td class="mono"><b>O3</b></td><td>Do AI models beat a single feature?</td><td>Main model AUC 0.552 (p = 0.247); relative alpha AUC 0.668, ICC 0.916; 530–1106 patients needed</td><td>No reliable classifier at n = 37; use one index for monitoring</td></tr>
-          <tr><td class="mono"><b>O4</b></td><td>Can it become a safe, interpretable tool?</td><td>MDC₉₅ 0.0251; healthy detection 53.7%; DoC false alarms 5.4%; 111 audited reports</td><td>A framework with known error rates and no diagnostic claims</td></tr>
+          <tr><td class="mono"><b>O2</b></td><td>Which features differ between MCS and VS/UWS?</td><td>θ/α C3–C4 higher in MCS (δ = +0.65, q = 0.004); connectivity hypothesis not supported; the sleep tool tested (YASA) failed our check</td><td>A difference in this cohort, to be confirmed elsewhere; 12 features passed on</td></tr>
+          <tr><td class="mono"><b>O3</b></td><td>Do AI models beat a single feature?</td><td>Main model AUC 0.552 (p = 0.247); relative alpha AUC 0.668, ICC 0.916; 530–1106 patients needed</td><td>No reliable classifier at n = 37; more patients are needed</td></tr>
+          <tr><td class="mono"><b>O4</b></td><td>Can it become a safe, interpretable tool?</td><td>MDC₉₅ 0.0251; healthy detection 53.7%; DoC false alarms 5.4% (5% target not met); 111 audited reports</td><td>A research prototype with measured error rates and no diagnostic claims</td></tr>
         </tbody>
       </table>
     </div>
@@ -826,8 +888,30 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
       </div>
     </div>
 
+    <h3 style="margin:48px 0 16px">What we expected, and what happened</h3>
+    <div class="scroll-x panel" style="padding:0"><table>
+      <thead><tr><th>Obj.</th><th>Expectation or hypothesis</th><th>Outcome</th></tr></thead><tbody>
+      <tr><td class="mono">O1</td><td>Harmonisation reduces dataset differences and keeps the movement pattern</td><td><span class="pill sub">Supported</span></td></tr>
+      <tr><td class="mono">O1</td><td>Features repeat within one night</td><td><span class="pill sub">Supported</span></td></tr>
+      <tr><td class="mono">O2</td><td>Alpha connectivity differs between MCS and VS/UWS</td><td><span class="pill prep">Not supported</span></td></tr>
+      <tr><td class="mono">O2</td><td>Slow activity is higher in VS/UWS, as in daytime studies</td><td><span class="pill prep">Opposite in this cohort</span></td></tr>
+      <tr><td class="mono">O2</td><td>The sleep tool gives plausible results</td><td><span class="pill prep">Not supported</span></td></tr>
+      <tr><td class="mono">O3</td><td>The main model is better than chance</td><td><span class="pill prep">Not supported</span></td></tr>
+      <tr><td class="mono">O3</td><td>The main model is better than relative alpha alone</td><td><span class="pill prep">Not supported</span></td></tr>
+      <tr><td class="mono">O4</td><td>False alarms are 5% or less</td><td><span class="pill prep">Not met (5.4%)</span></td></tr>
+      <tr><td class="mono">O4</td><td>No report contains an unsupported claim</td><td><span class="pill sub">Supported</span></td></tr>
+      </tbody></table></div>
+    <figure class="fig" style="margin-top:24px"><div class="sheet"><img src="assets/fig_m_validation_ladder.svg" alt="Five levels of validation" loading="lazy" style="max-width:760px" class="wide"></div><figcaption><b>Figure 14.</b> How far the work has been tested. The green levels are done. Testing on outside patients is planned; clinical use is beyond this thesis.</figcaption></figure>
     <h3 style="margin:48px 0 16px">Check your understanding</h3>
     <div class="panel quiz" id="quiz"></div>
+  </div>
+</section>
+
+<!-- QUESTIONS -->
+<section id="questions">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow">Questions people ask</span><h2>Ten honest answers</h2><p class="lead">Tap a question to open the answer.</p></div>
+    <div class="panel"><details class="qa"><summary>Can this tool tell whether a patient is conscious?</summary><p>No. It supports the bedside examination with measured EEG values and their error. It does not diagnose, and it is not clinically validated.</p></details><details class="qa"><summary>How does it help rehabilitation?</summary><p>It gives measuring tools for three decisions: assessing the patient, seeing whether a change is larger than noise, and testing whether the patient can follow a command. No rehabilitation treatment was tested.</p></details><details class="qa"><summary>Why did the machine-learning models fail?</summary><p>Most likely because there were too few patients. With 11 MCS patients and 9 features there is about one patient per feature. The features also overlap strongly: they carry about four independent pieces of information.</p></details><details class="qa"><summary>Is a negative result useful?</summary><p>Yes. It was tested strictly and it tells other researchers how many patients they need. It also explains why very high accuracy in small studies needs care.</p></details><details class="qa"><summary>Why not try more models until one works?</summary><p>With 37 patients, one of many models will look good by luck. The models were fixed in advance to avoid that.</p></details><details class="qa"><summary>Why was relative alpha used for monitoring, and not theta/alpha?</summary><p>Relative alpha was chosen from the literature before the results. Choosing theta/alpha because it looked best on these patients would be circular.</p></details><details class="qa"><summary>If the command test says “not detected”, is the patient unaware?</summary><p>No. The test also missed 25 of 54 healthy people who were doing the task. “Not detected” only means that no response was found.</p></details><details class="qa"><summary>Has the command test been tried on patients?</summary><p>Only for false alarms, on recordings without a task. No recordings of patients doing the task were available.</p></details><details class="qa"><summary>What happens if outside data cannot be obtained?</summary><p>The thesis will state clearly that only internal validation was done, and outside testing becomes future work. The analysis plan is already fixed.</p></details><details class="qa"><summary>Were patients at risk, or were their names used?</summary><p>No. Only public recordings without names were analysed. Nobody was recorded or contacted.</p></details></div>
   </div>
 </section>
 
@@ -852,17 +936,17 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
     <div class="sec-head">
       <span class="eyebrow">Outputs</span>
       <h2>Papers and thesis</h2>
-      <p class="lead">Each objective is planned as one paper and one thesis chapter. Status as of November 2026.</p>
+      <p class="lead">Each objective is planned as one paper and one thesis chapter. Status on 19 December 2026. None of the papers is accepted or published yet.</p>
     </div>
     <div class="scroll-x panel" style="padding:0">
       <table>
-        <thead><tr><th>Obj.</th><th>Paper</th><th>Venue</th><th>Status</th></tr></thead>
+        <thead><tr><th>Obj.</th><th>Paper</th><th>Status</th></tr></thead>
         <tbody>
-          <tr><td class="mono"><b>O1</b></td><td>EEG harmonisation pipeline (conference); extended journal version planned</td><td>ACCT 2027</td><td><span class="pill sub">Submitted</span> <span class="note">correction to 37 patients prepared</span></td></tr>
-          <tr><td class="mono"><b>O2</b></td><td>Overnight EEG features in DoC</td><td>Journal of Neurology (Springer)</td><td><span class="pill sub">Submitted 17 Nov</span></td></tr>
-          <tr><td class="mono"><b>O3</b></td><td>Machine learning for MCS vs VS/UWS</td><td>Computer Methods and Programs in Biomedicine (Elsevier)</td><td><span class="pill sub">Submitted 17 Nov</span></td></tr>
-          <tr><td class="mono"><b>O4</b></td><td>BCI-oriented assessment-support framework</td><td>Journal of Neural Engineering (planned)</td><td><span class="pill prep">Manuscript ready</span></td></tr>
-          <tr><td class="mono"><b>All</b></td><td>PhD thesis: 9 chapters + 2 appendices; pre-synopsis drafted</td><td>DYPIU</td><td><span class="pill prep">Full draft</span></td></tr>
+          <tr><td class="mono"><b>O1</b></td><td>EEG harmonisation pipeline</td><td><span class="pill prep">Journal version in preparation</span></td></tr>
+          <tr><td class="mono"><b>O2</b></td><td>Overnight EEG features in DoC</td><td><span class="pill prep">Revised manuscript ready, not yet submitted</span></td></tr>
+          <tr><td class="mono"><b>O3</b></td><td>Machine learning for MCS vs VS/UWS</td><td><span class="pill sub">Submitted to a journal</span></td></tr>
+          <tr><td class="mono"><b>O4</b></td><td>False alarms and sensitivity of a two-channel command-following test</td><td><span class="pill sub">Submitted to a conference</span></td></tr>
+          <tr><td class="mono"><b>All</b></td><td>PhD thesis: 9 chapters and 2 appendices</td><td><span class="pill prep">Full draft</span></td></tr>
         </tbody>
       </table>
     </div>
@@ -871,7 +955,7 @@ footer{padding-block:40px;border-top:1px solid var(--line);color:var(--muted);fo
 
 <footer>
   <div class="wrap stack">
-    <p>Built from the project's frozen outputs and pre-synopsis (November 2026). All DoC numbers use the 37-patient re-runs. The EEG trace at the top and the example values in O4 are illustrations, not patient data.</p>
+    <p>Built from the project's frozen outputs and pre-synopsis (December 2026). All DoC numbers use the 37-patient re-runs. The EEG trace at the top and the example values in O4 are illustrations, not patient data.</p>
   </div>
 </footer>
 <div id="tip" hidden></div>
@@ -1114,7 +1198,7 @@ function updReport(){
 const TL=[
  ["2026-09-25","o1","O1 analysis plan frozen",false],
  ["2026-09-28","o2","O2 protocol frozen; human approval gates for each step",false],
- ["2026-09-29","o2","O2 complete: theta/alpha higher in MCS; sleep staging invalid in DoC",true],
+ ["2026-09-29","o2","O2 complete: theta/alpha higher in MCS; the sleep stager tested failed its plausibility check",true],
  ["2026-10-05","o3","O3 protocol frozen and O3 complete: no reliable MCS vs VS/UWS classifier",true],
  ["2026-10-16","o3","O3 revised after an independent pre-submission review",false],
  ["2026-10-20","o4","O4 protocol frozen; framework built and verified (clean-clone re-run identical)",true],
@@ -1124,7 +1208,9 @@ const TL=[
  ["2026-11-09","thesis","O1–O4 all re-run with 37 patients; O3 and O4 results approved",true],
  ["2026-11-17","pub","O2 submitted to Journal of Neurology; O3 submitted to CMPB",true],
  ["2026-11-17","pub","O1 conference paper corrected to 37 patients",false],
- ["2026-11-26","thesis","Pre-synopsis drafted",true]
+ ["2026-11-26","thesis","Pre-synopsis drafted",true],
+ ["2026-12-08","pub","O4 command-following paper submitted to IEEE ESCI 2027",true],
+ ["2026-12-17","thesis","Supervisor review answered; every number in the pre-synopsis checked again",true]
 ];
 const fmt=d=>new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
 function drawTL(f){ $$("#tlFilter button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===f)); $("#tl").innerHTML=TL.filter(t=>f==="all"||t[1]===f).map(t=>`<div class="tli ${t[3]?"key":""}"><span class="d">${fmt(t[0])} · ${t[1].toUpperCase()}</span><span>${t[2]}</span></div>`).join(""); }
@@ -1133,10 +1219,10 @@ $$("#tlFilter button").forEach(b=>b.onclick=()=>drawTL(b.dataset.f)); drawTL("al
 /* ---------- quiz ---------- */
 const Q=[
  ["Which pair of electrodes is shared by all three datasets?",["Fz–Pz","C3–C4","O1–O2"],1,"C3–C4 sits over the motor areas and is the only derivation in every recording."],
- ["Which feature was clearly higher in MCS than VS/UWS?",["Alpha connectivity (wPLI)","Theta/alpha ratio","Sample entropy"],1,"θ/α at C3–C4: δ = +0.65, q = 0.004. Connectivity showed no effect."],
+ ["Which feature was clearly higher in MCS than VS/UWS?",["Alpha connectivity (wPLI)","Theta/alpha ratio","Sample entropy"],1,"θ/α at C3–C4: δ = +0.65, q = 0.004. The connectivity hypothesis was not supported."],
  ["The main ML model had AUC 0.552. What does that mean?",["Excellent accuracy","About the same as chance","Perfect separation"],1,"0.5 is a coin toss; the permutation test gave p = 0.247."],
  ["Why can't the models do better?",["Too few patients (37 vs 530+ needed)","The code had bugs","EEG has no information"],0,"The formal sample-size calculation needs 530–1106 patients."],
- ["What is the most important safety number for the command-following test?",["Its accuracy in healthy people","Its false-alarm rate in patients who cannot respond","How fast it runs"],1,"2 of 37 DoC nights (5.4%) gave false alarms, under the 10% stop rule."]
+ ["What is the most important safety number for the command-following test?",["Its accuracy in healthy people","Its false-alarm rate in patients who cannot respond","How fast it runs"],1,"2 of 37 DoC nights (5.4%) gave false alarms: just above the 5% target, below the 10% stop rule."]
 ];
 $("#quiz").innerHTML=Q.map((q,i)=>`<div class="qq" data-i="${i}"><b>${i+1}. ${q[0]}</b><div class="opts">${q[1].map((o,j)=>`<button data-j="${j}">${o}</button>`).join("")}</div><div class="fb" aria-live="polite"></div></div>`).join("");
 $$("#quiz .qq").forEach(div=>{ const q=Q[div.dataset.i]; div.querySelectorAll("button").forEach(b=>b.onclick=()=>{ div.querySelectorAll("button").forEach(x=>x.classList.remove("right","wrong")); const ok=+b.dataset.j===q[2]; b.classList.add(ok?"right":"wrong"); if(!ok) div.querySelectorAll("button")[q[2]].classList.add("right"); div.querySelector(".fb").textContent=(ok?"Correct. ":"Not quite. ")+q[3]; }); });
@@ -1371,7 +1457,7 @@ const LOBES={
   sensory:["Sensory cortex","--l3","Just behind the motor strip. It receives touch and body-position information.","Together with the motor strip it produces the 'mu' rhythm (alpha-band activity over the motor area) that C3 and C4 record."],
   parietal:["Parietal lobe","--l4","Combines the senses, space and attention. The back of the cortex is strongly linked to conscious experience.","Damage to these networks is one reason a patient can be awake but not aware."],
   temporal:["Temporal lobe","--l5","Hearing, understanding language, and memory.","Bedside tests ask patients to follow spoken commands. Understanding the command needs these areas, so a patient may fail a test without being unaware."],
-  occipital:["Occipital lobe","--l6","Vision. In a healthy, relaxed person with eyes closed, the alpha rhythm is strongest here.","Alpha is a sign of an organised brain. Less alpha ('slowing') is typical after severe injury; alpha-based measures were the most informative in O2 and O3."],
+  occipital:["Occipital lobe","--l6","Vision. In a healthy, relaxed person with eyes closed, the alpha rhythm is strongest here.","Alpha is a sign of an organised brain. Less alpha ('slowing') is typical after severe injury; alpha-based measures were important in O2 and O3."],
   cerebellum:["Cerebellum","--l7","Coordinates and fine-tunes movement and balance.","It lies deep and far from C3/C4, so the EEG used here barely records it."],
   brainstem:["Brainstem (and thalamus above it)","--l8","Controls wakefulness, breathing, heart rate and sleep–wake cycles. The thalamus, deep in the centre, relays signals to the cortex and helps keep it 'switched on'.","In VS/UWS the brainstem often still works (eyes open, sleep–wake cycles) while the cortex–thalamus networks for awareness are badly damaged. This is the 'awake but not aware' state."]
 };
@@ -1462,7 +1548,7 @@ const GL=[
  ["EEG signal","Artefact","Any signal not from the brain: blinks, muscle, movement, loose electrodes."],
  ["EEG signal","Window / epoch","A short piece of recording: 30 s for the overnight DoC data, a few seconds around each cue for motor imagery."],
  ["EEG signal","Polysomnography (PSG)","An overnight sleep recording with EEG and other sensors. The DoC dataset is overnight PSG."],
- ["EEG signal","Sleep staging (YASA)","Automatic labelling of sleep stages. YASA, trained on healthy sleep, gave implausible results in DoC, so it was not used."],
+ ["EEG signal","Sleep staging (YASA)","Automatic labelling of sleep stages. YASA, trained on healthy sleep, gave implausible results on these recordings, so it was not used."],
  ["Pipeline & features","Harmonisation","Making recordings from different equipment and protocols comparable (O1)."],
  ["Pipeline & features","Checksum (SHA-256)","A digital fingerprint of a file. If even one byte changes, the fingerprint changes. Used to verify files and to find the duplicate patient."],
  ["Pipeline & features","Feature","A number computed from the EEG that describes it, e.g. relative alpha power."],

@@ -9,4 +9,6 @@ assessment-support framework (O4) for patients with disorders of consciousness.
 All disorder-of-consciousness numbers use the 37-patient re-runs (11 MCS, 26 VS/UWS). Animated EEG signals and
 example values on the page are illustrations, not patient data. No patient data are stored in this repository.
 
-Single self-contained `index.html` (fonts from Google Fonts). To view locally, open `index.html` in a browser.
+`index.html` holds the page (fonts from Google Fonts); `assets/` holds the method diagrams and summary charts as SVG,
+exported from the project's draw.io files. Charts show group results only. The brain picture is the FreeSurfer fsaverage
+model, not a patient. To view locally, open `index.html` in a browser.
