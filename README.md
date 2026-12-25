@@ -12,3 +12,5 @@ example values on the page are illustrations, not patient data. No patient data 
 `index.html` holds the page (fonts from Google Fonts); `assets/` holds the method diagrams and summary charts as SVG,
 exported from the project's draw.io files. Charts show group results only. The brain picture is the FreeSurfer fsaverage
 model, not a patient. To view locally, open `index.html` in a browser.
+
+`code/index.html` is the code walkthrough: flowcharts and short code extracts with plain-English notes.
